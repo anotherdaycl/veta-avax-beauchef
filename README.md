@@ -12,7 +12,6 @@ Trazabilidad verificable del origen de los materiales, desde la mina hasta la ob
 
 ![Solidity](docs/badges/solidity.svg)
 ![Avalanche Fuji](docs/badges/avalanche.svg)
-![Tests](docs/badges/tests.svg)
 ![OpenZeppelin](docs/badges/openzeppelin.svg)
 
 *Hackathon Beauchef · FCFM Universidad de Chile × Avalanche*
