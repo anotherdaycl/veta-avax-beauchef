@@ -10,10 +10,10 @@ Trazabilidad verificable del origen de los materiales, desde la mina hasta la ob
 
 [Demo en vivo](https://veta-avax-beauchef.vercel.app) · [Video](#video) · [Contrato en Snowtrace](https://testnet.snowtrace.io/address/0xbf9f7834afa0644a9D7ba1af71bDA88C663c1803) · [Cómo correrlo](#cómo-correrlo)
 
-![Solidity](https://img.shields.io/badge/Solidity-0.8.24-363636?logo=solidity)
-![Avalanche Fuji](https://img.shields.io/badge/Avalanche-Fuji%20testnet-E84142?logo=avalanche&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-37%20pasando-2ea44f)
-![OpenZeppelin](https://img.shields.io/badge/OpenZeppelin-v5-4E5EE4?logo=openzeppelin&logoColor=white)
+![Solidity](docs/badges/solidity.svg)
+![Avalanche Fuji](docs/badges/avalanche.svg)
+![Tests](docs/badges/tests.svg)
+![OpenZeppelin](docs/badges/openzeppelin.svg)
 
 *Hackathon Beauchef · FCFM Universidad de Chile × Avalanche*
 
