@@ -35,3 +35,4 @@ video/slides/index.v*.html
 frontend/documentos-demo/version-anterior/
 public/
 video/voz/**/*.wav
+.env*

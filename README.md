@@ -8,7 +8,7 @@
 
 Trazabilidad verificable del origen de los materiales, desde la mina hasta la obra, sobre Avalanche.
 
-[Demo en vivo](#demo) · [Video](#video) · [Contrato en Snowtrace](https://testnet.snowtrace.io/address/0xbf9f7834afa0644a9D7ba1af71bDA88C663c1803) · [Cómo correrlo](#cómo-correrlo)
+[Demo en vivo](https://veta-avax-beauchef.vercel.app) · [Video](#video) · [Contrato en Snowtrace](https://testnet.snowtrace.io/address/0xbf9f7834afa0644a9D7ba1af71bDA88C663c1803) · [Cómo correrlo](#cómo-correrlo)
 
 ![Solidity](https://img.shields.io/badge/Solidity-0.8.24-363636?logo=solidity)
 ![Avalanche Fuji](https://img.shields.io/badge/Avalanche-Fuji%20testnet-E84142?logo=avalanche&logoColor=white)
@@ -48,7 +48,7 @@ el lote, y nadie puede reescribir lo que firmó otro.
 
 ## Demo
 
-**App:** _ver el enlace de Vercel en la descripción del repositorio._
+**App:** [veta-avax-beauchef.vercel.app](https://veta-avax-beauchef.vercel.app)
 
 Lo que puedes hacer sin instalar nada:
 
