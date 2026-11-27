@@ -1,0 +1,1 @@
+Veta crea un pasaporte digital para cada lote de material, registrado en la blockchain de Avalanche. Cada actor de la cadena, la minera, el transporte, el fabricante y la constructora, firma con su propia wallet cada entrega, cada ubicación y cada certificado. Nada se puede borrar ni reescribir.

@@ -1,0 +1,37 @@
+# Secretos (nunca subir)
+.env
+*.env
+!.env.example
+.wallet-mnemonic.txt
+.wallets-demo.txt
+*.key
+
+# Dependencias y build
+node_modules/
+artifacts/
+cache/
+typechain-types/
+coverage/
+coverage.json
+__pycache__/
+.venv/
+.vercel
+
+# Respaldos locales
+.respaldo-local/
+
+# Respaldos locales del front
+frontend/index.pre-*.html
+
+# Video: grabaciones crudas y versiones anteriores (el video final sí va)
+video/demo_rec/
+video/demo_rec_fallido/
+video/slides_rec*/
+video/trabajo/
+video/*_v[0-9].mp4
+video/slides/index.v*.html
+
+.DS_Store
+frontend/documentos-demo/version-anterior/
+public/
+video/voz/**/*.wav

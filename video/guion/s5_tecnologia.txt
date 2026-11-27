@@ -1,0 +1,1 @@
+Lo construimos sobre la C-Chain de Avalanche: confirmaciones en un par de segundos y un contrato inteligente probado con miles de operaciones simuladas. Cada regla del negocio la garantiza el contrato, no nuestro servidor.

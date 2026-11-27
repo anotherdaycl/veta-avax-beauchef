@@ -1,0 +1,557 @@
+[
+ {
+  "word": "¿Cuánto",
+  "start": 0.0,
+  "end": 0.313
+ },
+ {
+  "word": "cuesta",
+  "start": 0.36,
+  "end": 0.697
+ },
+ {
+  "word": "hoy",
+  "start": 0.755,
+  "end": 0.894
+ },
+ {
+  "word": "no",
+  "start": 0.964,
+  "end": 1.033
+ },
+ {
+  "word": "poder",
+  "start": 1.08,
+  "end": 1.289
+ },
+ {
+  "word": "probar",
+  "start": 1.37,
+  "end": 1.683
+ },
+ {
+  "word": "el",
+  "start": 1.73,
+  "end": 1.776
+ },
+ {
+  "word": "origen?",
+  "start": 1.834,
+  "end": 2.45
+ },
+ {
+  "word": "En",
+  "start": 2.868,
+  "end": 3.019
+ },
+ {
+  "word": "Chile,",
+  "start": 3.111,
+  "end": 3.576
+ },
+ {
+  "word": "las",
+  "start": 3.634,
+  "end": 3.785
+ },
+ {
+  "word": "fallas",
+  "start": 3.843,
+  "end": 4.156
+ },
+ {
+  "word": "de",
+  "start": 4.18,
+  "end": 4.249
+ },
+ {
+  "word": "calidad",
+  "start": 4.296,
+  "end": 4.69
+ },
+ {
+  "word": "pueden",
+  "start": 4.725,
+  "end": 5.004
+ },
+ {
+  "word": "llegar",
+  "start": 5.027,
+  "end": 5.352
+ },
+ {
+  "word": "a",
+  "start": 5.399,
+  "end": 5.422
+ },
+ {
+  "word": "entre",
+  "start": 5.503,
+  "end": 5.77
+ },
+ {
+  "word": "el",
+  "start": 5.793,
+  "end": 5.84
+ },
+ {
+  "word": "quince",
+  "start": 5.933,
+  "end": 6.351
+ },
+ {
+  "word": "y",
+  "start": 6.397,
+  "end": 6.432
+ },
+ {
+  "word": "el",
+  "start": 6.455,
+  "end": 6.502
+ },
+ {
+  "word": "veinticinco",
+  "start": 6.56,
+  "end": 7.14
+ },
+ {
+  "word": "por",
+  "start": 7.187,
+  "end": 7.314
+ },
+ {
+  "word": "ciento",
+  "start": 7.384,
+  "end": 7.906
+ },
+ {
+  "word": "del",
+  "start": 7.941,
+  "end": 8.046
+ },
+ {
+  "word": "costo",
+  "start": 8.127,
+  "end": 8.44
+ },
+ {
+  "word": "de",
+  "start": 8.475,
+  "end": 8.522
+ },
+ {
+  "word": "una",
+  "start": 8.603,
+  "end": 8.8
+ },
+ {
+  "word": "obra:",
+  "start": 8.916,
+  "end": 9.451
+ },
+ {
+  "word": "en",
+  "start": 9.868,
+  "end": 9.961
+ },
+ {
+  "word": "un",
+  "start": 10.043,
+  "end": 10.089
+ },
+ {
+  "word": "proyecto",
+  "start": 10.112,
+  "end": 10.635
+ },
+ {
+  "word": "de",
+  "start": 10.658,
+  "end": 10.704
+ },
+ {
+  "word": "veinte",
+  "start": 10.762,
+  "end": 11.053
+ },
+ {
+  "word": "millones",
+  "start": 11.111,
+  "end": 11.424
+ },
+ {
+  "word": "de",
+  "start": 11.459,
+  "end": 11.564
+ },
+ {
+  "word": "dólares,",
+  "start": 11.587,
+  "end": 12.318
+ },
+ {
+  "word": "son",
+  "start": 12.516,
+  "end": 12.725
+ },
+ {
+  "word": "entre",
+  "start": 12.783,
+  "end": 13.038
+ },
+ {
+  "word": "tres",
+  "start": 13.108,
+  "end": 13.41
+ },
+ {
+  "word": "y",
+  "start": 13.491,
+  "end": 13.537
+ },
+ {
+  "word": "cinco",
+  "start": 13.619,
+  "end": 13.921
+ },
+ {
+  "word": "millones.",
+  "start": 13.967,
+  "end": 14.687
+ },
+ {
+  "word": "Solo",
+  "start": 15.047,
+  "end": 15.395
+ },
+ {
+  "word": "la",
+  "start": 15.453,
+  "end": 15.511
+ },
+ {
+  "word": "inspección",
+  "start": 15.569,
+  "end": 16.057
+ },
+ {
+  "word": "técnica",
+  "start": 16.15,
+  "end": 16.684
+ },
+ {
+  "word": "y",
+  "start": 16.73,
+  "end": 16.753
+ },
+ {
+  "word": "la",
+  "start": 16.8,
+  "end": 16.858
+ },
+ {
+  "word": "revisión",
+  "start": 16.928,
+  "end": 17.299
+ },
+ {
+  "word": "de",
+  "start": 17.346,
+  "end": 17.404
+ },
+ {
+  "word": "documentos",
+  "start": 17.427,
+  "end": 18.112
+ },
+ {
+  "word": "se",
+  "start": 18.158,
+  "end": 18.274
+ },
+ {
+  "word": "llevan",
+  "start": 18.298,
+  "end": 18.588
+ },
+ {
+  "word": "entre",
+  "start": 18.646,
+  "end": 18.878
+ },
+ {
+  "word": "un",
+  "start": 18.913,
+  "end": 18.983
+ },
+ {
+  "word": "tres",
+  "start": 19.052,
+  "end": 19.412
+ },
+ {
+  "word": "y",
+  "start": 19.575,
+  "end": 19.609
+ },
+ {
+  "word": "un",
+  "start": 19.668,
+  "end": 19.737
+ },
+ {
+  "word": "cinco",
+  "start": 19.784,
+  "end": 20.051
+ },
+ {
+  "word": "por",
+  "start": 20.097,
+  "end": 20.19
+ },
+ {
+  "word": "ciento",
+  "start": 20.236,
+  "end": 20.55
+ },
+ {
+  "word": "del",
+  "start": 20.573,
+  "end": 20.643
+ },
+ {
+  "word": "presupuesto.",
+  "start": 20.712,
+  "end": 21.49
+ },
+ {
+  "word": "Y",
+  "start": 22.071,
+  "end": 22.164
+ },
+ {
+  "word": "para",
+  "start": 22.245,
+  "end": 22.407
+ },
+ {
+  "word": "las",
+  "start": 22.454,
+  "end": 22.558
+ },
+ {
+  "word": "mineras",
+  "start": 22.605,
+  "end": 23.023
+ },
+ {
+  "word": "está",
+  "start": 23.046,
+  "end": 23.267
+ },
+ {
+  "word": "en",
+  "start": 23.29,
+  "end": 23.336
+ },
+ {
+  "word": "juego",
+  "start": 23.406,
+  "end": 23.696
+ },
+ {
+  "word": "el",
+  "start": 23.719,
+  "end": 23.777
+ },
+ {
+  "word": "acceso",
+  "start": 23.824,
+  "end": 24.161
+ },
+ {
+  "word": "al",
+  "start": 24.184,
+  "end": 24.23
+ },
+ {
+  "word": "mercado:",
+  "start": 24.288,
+  "end": 24.996
+ },
+ {
+  "word": "Chile",
+  "start": 25.414,
+  "end": 25.728
+ },
+ {
+  "word": "exportó",
+  "start": 25.786,
+  "end": 26.274
+ },
+ {
+  "word": "más",
+  "start": 26.343,
+  "end": 26.494
+ },
+ {
+  "word": "de",
+  "start": 26.541,
+  "end": 26.622
+ },
+ {
+  "word": "cincuenta",
+  "start": 26.657,
+  "end": 27.133
+ },
+ {
+  "word": "y",
+  "start": 27.156,
+  "end": 27.179
+ },
+ {
+  "word": "cuatro",
+  "start": 27.237,
+  "end": 27.539
+ },
+ {
+  "word": "mil",
+  "start": 27.585,
+  "end": 27.713
+ },
+ {
+  "word": "millones",
+  "start": 27.76,
+  "end": 28.119
+ },
+ {
+  "word": "de",
+  "start": 28.143,
+  "end": 28.236
+ },
+ {
+  "word": "dólares",
+  "start": 28.259,
+  "end": 28.654
+ },
+ {
+  "word": "en",
+  "start": 28.723,
+  "end": 28.781
+ },
+ {
+  "word": "cobre",
+  "start": 28.863,
+  "end": 29.13
+ },
+ {
+  "word": "el",
+  "start": 29.153,
+  "end": 29.211
+ },
+ {
+  "word": "año",
+  "start": 29.246,
+  "end": 29.397
+ },
+ {
+  "word": "pasado,",
+  "start": 29.431,
+  "end": 29.989
+ },
+ {
+  "word": "y",
+  "start": 30.151,
+  "end": 30.209
+ },
+ {
+  "word": "la",
+  "start": 30.302,
+  "end": 30.372
+ },
+ {
+  "word": "Bolsa",
+  "start": 30.418,
+  "end": 30.732
+ },
+ {
+  "word": "de",
+  "start": 30.755,
+  "end": 30.813
+ },
+ {
+  "word": "Metales",
+  "start": 30.848,
+  "end": 31.231
+ },
+ {
+  "word": "de",
+  "start": 31.266,
+  "end": 31.335
+ },
+ {
+  "word": "Londres",
+  "start": 31.382,
+  "end": 31.811
+ },
+ {
+  "word": "puede",
+  "start": 31.904,
+  "end": 32.137
+ },
+ {
+  "word": "sacar",
+  "start": 32.171,
+  "end": 32.45
+ },
+ {
+  "word": "del",
+  "start": 32.508,
+  "end": 32.601
+ },
+ {
+  "word": "mercado",
+  "start": 32.659,
+  "end": 33.147
+ },
+ {
+  "word": "a",
+  "start": 33.216,
+  "end": 33.239
+ },
+ {
+  "word": "las",
+  "start": 33.263,
+  "end": 33.367
+ },
+ {
+  "word": "marcas",
+  "start": 33.437,
+  "end": 33.785
+ },
+ {
+  "word": "que",
+  "start": 33.82,
+  "end": 33.89
+ },
+ {
+  "word": "no",
+  "start": 33.936,
+  "end": 34.064
+ },
+ {
+  "word": "demuestren",
+  "start": 34.087,
+  "end": 34.54
+ },
+ {
+  "word": "abastecimiento",
+  "start": 34.598,
+  "end": 35.283
+ },
+ {
+  "word": "responsable.",
+  "start": 35.341,
+  "end": 36.316
+ }
+]

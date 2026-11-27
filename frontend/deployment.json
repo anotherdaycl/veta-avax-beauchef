@@ -1,0 +1,18 @@
+{
+  "network": "fuji",
+  "chainId": 43113,
+  "address": "0xbf9f7834afa0644a9D7ba1af71bDA88C663c1803",
+  "actors": {
+    "0xF6AbCD228b48cFbaBB1573da51ed5bDe2A6E7E1f": "Codelco Chuquicamata",
+    "0x3D8b69eEa627dDa977D20642270706b51FeB7e09": "Transportes Ruta 5",
+    "0x2521aDaE0AB0c50ad461c6525adff3e537978612": "Fabricante Cables & Hormigón",
+    "0xf41c79F0b84855c63A848206a9A6e6028f7B860d": "Constructora Beauchef"
+  },
+  "lots": {
+    "cobre": 1,
+    "cableObra": 2,
+    "cableSur": 3,
+    "hormigon": 6
+  },
+  "deployBlock": 61642203
+}

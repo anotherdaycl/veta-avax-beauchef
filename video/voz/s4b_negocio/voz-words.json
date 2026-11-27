@@ -1,0 +1,282 @@
+[
+ {
+  "word": "Nuestro",
+  "start": 0.0,
+  "end": 0.337
+ },
+ {
+  "word": "modelo",
+  "start": 0.372,
+  "end": 0.824
+ },
+ {
+  "word": "es",
+  "start": 0.917,
+  "end": 1.068
+ },
+ {
+  "word": "software",
+  "start": 1.126,
+  "end": 1.533
+ },
+ {
+  "word": "como",
+  "start": 1.567,
+  "end": 1.753
+ },
+ {
+  "word": "servicio:",
+  "start": 1.8,
+  "end": 2.519
+ },
+ {
+  "word": "una",
+  "start": 2.937,
+  "end": 3.111
+ },
+ {
+  "word": "suscripción",
+  "start": 3.158,
+  "end": 3.808
+ },
+ {
+  "word": "por",
+  "start": 3.855,
+  "end": 3.971
+ },
+ {
+  "word": "empresa",
+  "start": 4.005,
+  "end": 4.598
+ },
+ {
+  "word": "y",
+  "start": 4.69,
+  "end": 4.725
+ },
+ {
+  "word": "una",
+  "start": 4.783,
+  "end": 4.911
+ },
+ {
+  "word": "tarifa",
+  "start": 4.957,
+  "end": 5.317
+ },
+ {
+  "word": "por",
+  "start": 5.364,
+  "end": 5.468
+ },
+ {
+  "word": "tonelada",
+  "start": 5.55,
+  "end": 5.933
+ },
+ {
+  "word": "trazada.",
+  "start": 5.991,
+  "end": 6.676
+ },
+ {
+  "word": "Registrar",
+  "start": 7.256,
+  "end": 7.709
+ },
+ {
+  "word": "cada",
+  "start": 7.767,
+  "end": 7.953
+ },
+ {
+  "word": "evento",
+  "start": 7.988,
+  "end": 8.324
+ },
+ {
+  "word": "en",
+  "start": 8.348,
+  "end": 8.394
+ },
+ {
+  "word": "Avalanche",
+  "start": 8.464,
+  "end": 9.009
+ },
+ {
+  "word": "cuesta",
+  "start": 9.033,
+  "end": 9.323
+ },
+ {
+  "word": "centavos,",
+  "start": 9.358,
+  "end": 10.217
+ },
+ {
+  "word": "así",
+  "start": 10.379,
+  "end": 10.577
+ },
+ {
+  "word": "que",
+  "start": 10.623,
+  "end": 10.693
+ },
+ {
+  "word": "el",
+  "start": 10.716,
+  "end": 10.762
+ },
+ {
+  "word": "margen",
+  "start": 10.844,
+  "end": 11.192
+ },
+ {
+  "word": "es",
+  "start": 11.238,
+  "end": 11.308
+ },
+ {
+  "word": "alto.",
+  "start": 11.389,
+  "end": 11.9
+ },
+ {
+  "word": "Por",
+  "start": 12.26,
+  "end": 12.434
+ },
+ {
+  "word": "ejemplo,",
+  "start": 12.458,
+  "end": 13.026
+ },
+ {
+  "word": "con",
+  "start": 13.061,
+  "end": 13.212
+ },
+ {
+  "word": "cincuenta",
+  "start": 13.259,
+  "end": 13.735
+ },
+ {
+  "word": "centavos",
+  "start": 13.769,
+  "end": 14.327
+ },
+ {
+  "word": "de",
+  "start": 14.362,
+  "end": 14.443
+ },
+ {
+  "word": "dólar",
+  "start": 14.478,
+  "end": 14.71
+ },
+ {
+  "word": "por",
+  "start": 14.779,
+  "end": 14.895
+ },
+ {
+  "word": "tonelada,",
+  "start": 14.965,
+  "end": 15.789
+ },
+ {
+  "word": "trazar",
+  "start": 15.987,
+  "end": 16.347
+ },
+ {
+  "word": "la",
+  "start": 16.405,
+  "end": 16.486
+ },
+ {
+  "word": "producción",
+  "start": 16.521,
+  "end": 17.055
+ },
+ {
+  "word": "anual",
+  "start": 17.09,
+  "end": 17.368
+ },
+ {
+  "word": "de",
+  "start": 17.426,
+  "end": 17.484
+ },
+ {
+  "word": "Codelco",
+  "start": 17.531,
+  "end": 18.123
+ },
+ {
+  "word": "serían",
+  "start": 18.193,
+  "end": 18.564
+ },
+ {
+  "word": "más",
+  "start": 18.645,
+  "end": 18.924
+ },
+ {
+  "word": "de",
+  "start": 18.959,
+  "end": 19.029
+ },
+ {
+  "word": "seiscientos",
+  "start": 19.087,
+  "end": 19.69
+ },
+ {
+  "word": "mil",
+  "start": 19.737,
+  "end": 19.946
+ },
+ {
+  "word": "dólares",
+  "start": 19.992,
+  "end": 20.34
+ },
+ {
+  "word": "al",
+  "start": 20.422,
+  "end": 20.491
+ },
+ {
+  "word": "año,",
+  "start": 20.526,
+  "end": 20.944
+ },
+ {
+  "word": "con",
+  "start": 21.107,
+  "end": 21.258
+ },
+ {
+  "word": "un",
+  "start": 21.351,
+  "end": 21.409
+ },
+ {
+  "word": "solo",
+  "start": 21.478,
+  "end": 21.71
+ },
+ {
+  "word": "cliente.",
+  "start": 21.745,
+  "end": 22.523
+ }
+]

@@ -1,0 +1,1 @@
+Cada lote hereda su certificado de origen. Al abrirlo, Veta descarga el PDF y recalcula su huella digital: coincide con la registrada en Avalanche, firmada por Codelco Chuquicamata.

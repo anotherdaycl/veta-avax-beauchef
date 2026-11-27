@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Veta — slides</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f1420; --muted: #5b6676; --line: #e3e8f0; --bg: #f7faff;
+    --blue: #005ad6; --sky: #64a0ff; --tint: #e5effd; --red: #e84142; --red-soft: #fdecec; --ok: #00875a;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #fff; }
+  body { font-family: Figtree, system-ui, sans-serif; color: var(--ink); letter-spacing: -0.02em; -webkit-font-smoothing: antialiased; }
+  .slide { position: absolute; inset: 0; padding: 120px 140px; display: none; }
+  .slide.on { display: block; }
+
+  /* fondo: manchas suaves de color */
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; animation: drift 14s ease-in-out infinite alternate; }
+  .b1 { width: 760px; height: 760px; background: #cfe2ff; right: -180px; top: -220px; }
+  .b2 { width: 560px; height: 560px; background: #ffd9d9; right: 260px; bottom: -260px; animation-delay: -4s; }
+  .b3 { width: 420px; height: 420px; background: #e3edff; left: -160px; bottom: -120px; animation-delay: -8s; }
+  @keyframes drift { to { transform: translate(-60px, 40px) scale(1.08); } }
+  .grid-bg { position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 80px 80px; mask-image: radial-gradient(ellipse at 70% 40%, #000 0%, transparent 65%); opacity: .5; }
+
+  /* pie con logos */
+  .foot { position: absolute; left: 140px; right: 140px; bottom: 56px; display: flex; align-items: center; gap: 28px; color: var(--muted); font-size: 20px; z-index: 5; }
+  .foot .fcfm { height: 46px; }
+  .foot .avax { height: 40px; width: 40px; }
+  .foot .sep { width: 1px; height: 32px; background: var(--line); }
+  .foot .brand { margin-left: auto; display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--ink); font-size: 24px; letter-spacing: -0.03em; }
+  .foot .num { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 500; font-size: 20px; margin-left: 18px; }
+
+  .eyebrow { display: inline-flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 600; color: var(--blue); background: var(--tint); padding: 10px 20px; border-radius: 999px; letter-spacing: 0; }
+  .eyebrow.red { color: var(--red); background: var(--red-soft); }
+  h1 { font-size: 104px; line-height: 1.02; font-weight: 700; letter-spacing: -0.045em; margin-top: 36px; max-width: 1350px; }
+  h2 { font-size: 80px; line-height: 1.05; font-weight: 700; letter-spacing: -0.04em; margin-top: 32px; max-width: 1400px; }
+  .lead { font-size: 34px; line-height: 1.4; color: var(--muted); margin-top: 32px; max-width: 1200px; letter-spacing: -0.01em; }
+  .hl { color: var(--blue); }
+  .hl-red { color: var(--red); }
+
+  /* animaciones de entrada */
+  .in { opacity: 0; transform: translateY(40px); animation: up .9s cubic-bezier(.2,.8,.2,1) forwards; }
+  .d1 { animation-delay: .25s; } .d2 { animation-delay: .6s; } .d3 { animation-delay: .95s; } .d4 { animation-delay: 1.3s; } .d5 { animation-delay: 1.65s; } .d6 { animation-delay: 2s; } .d7 { animation-delay: 2.35s; }
+  @keyframes up { to { opacity: 1; transform: none; } }
+  .pop { opacity: 0; transform: scale(.85); animation: pop .7s cubic-bezier(.2,1.4,.4,1) forwards; }
+  @keyframes pop { to { opacity: 1; transform: none; } }
+
+  /* S1 hook */
+  .big-stat { display: flex; gap: 80px; margin-top: 70px; }
+  .stat { padding: 36px 44px; border-radius: 32px; background: #fff; box-shadow: 0 1px 2px rgba(15,20,32,.05), 0 30px 60px -30px rgba(0,90,214,.35); min-width: 520px; }
+  .stat .v { font-size: 96px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; }
+  .stat .k { font-size: 26px; color: var(--muted); margin-top: 14px; }
+  .stat.bad .v { color: var(--red); }
+
+  /* S2 tarjetas */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 70px; }
+  .card { background: #fff; border-radius: 32px; padding: 40px; box-shadow: 0 1px 2px rgba(15,20,32,.05), 0 30px 60px -34px rgba(15,20,32,.3); }
+  .card .ic { width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center; background: var(--red-soft); color: var(--red); }
+  .card .ic svg { width: 36px; height: 36px; }
+  .card h3 { font-size: 36px; font-weight: 700; margin-top: 28px; letter-spacing: -0.03em; }
+  .card p { font-size: 26px; line-height: 1.4; color: var(--muted); margin-top: 12px; }
+  .card.good .ic { background: var(--tint); color: var(--blue); }
+
+  /* S3 flujo */
+  .flow { position: relative; display: flex; justify-content: space-between; margin-top: 90px; }
+  .flow .rail { position: absolute; left: 90px; right: 90px; top: 64px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .flow .rail i { position: absolute; inset: 0; background: linear-gradient(90deg, var(--blue), var(--sky)); transform-origin: left; transform: scaleX(0); animation: grow 2.6s 1s cubic-bezier(.6,0,.2,1) forwards; }
+  @keyframes grow { to { transform: scaleX(1); } }
+  .node { position: relative; width: 300px; text-align: center; }
+  .node .dot { width: 134px; height: 134px; margin: 0 auto; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 6px #fff, 0 0 0 8px var(--line), 0 24px 50px -20px rgba(0,90,214,.45); color: var(--blue); }
+  .node .dot svg { width: 58px; height: 58px; }
+  .node h4 { font-size: 32px; font-weight: 700; margin-top: 26px; }
+  .node .sig { display: inline-flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 22px; color: var(--ok); background: #e3f6ee; padding: 6px 14px; border-radius: 999px; font-weight: 600; }
+  .chain { margin-top: 70px; display: flex; align-items: center; gap: 20px; padding: 26px 34px; border-radius: 28px; background: var(--ink); color: #fff; font-size: 28px; }
+  .chain img { width: 48px; height: 48px; }
+  .chain .blk { margin-left: auto; display: flex; gap: 10px; }
+  .chain .blk span { width: 46px; height: 46px; border-radius: 10px; background: rgba(255,255,255,.12); animation: blink 1.6s infinite; }
+  .chain .blk span:nth-child(2) { animation-delay: .2s; } .chain .blk span:nth-child(3) { animation-delay: .4s; } .chain .blk span:nth-child(4) { animation-delay: .6s; } .chain .blk span:nth-child(5) { animation-delay: .8s; }
+  @keyframes blink { 50% { background: var(--red); } }
+
+  /* S4 beneficios */
+  .bens { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; margin-top: 60px; }
+  .ben { display: flex; gap: 28px; align-items: center; background: #fff; border-radius: 30px; padding: 34px 38px; box-shadow: 0 1px 2px rgba(15,20,32,.05), 0 30px 60px -34px rgba(0,90,214,.35); }
+  .ben .ic { width: 84px; height: 84px; flex: none; border-radius: 24px; background: var(--tint); color: var(--blue); display: grid; place-items: center; }
+  .ben .ic svg { width: 42px; height: 42px; }
+  .ben h3 { font-size: 38px; font-weight: 700; letter-spacing: -0.03em; }
+  .ben p { font-size: 25px; color: var(--muted); margin-top: 6px; }
+
+  /* S4 costo del problema */
+  .pain { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin-top: 56px; }
+  .pc { background: #fff; border-radius: 32px; padding: 38px 40px; box-shadow: 0 1px 2px rgba(15,20,32,.05), 0 30px 60px -34px rgba(232,65,66,.35); }
+  .pc .who { font-size: 20px; font-weight: 700; color: var(--red); text-transform: uppercase; letter-spacing: .06em; }
+  .pc .big { font-size: 86px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; margin-top: 18px; color: var(--ink); white-space: nowrap; }
+  .pc p { font-size: 25px; line-height: 1.4; color: var(--muted); margin-top: 16px; }
+  .pc p b { color: var(--ink); font-weight: 600; }
+  .pc .ex { margin-top: 22px; font-size: 22px; color: var(--red); background: var(--red-soft); border-radius: 14px; padding: 10px 16px; display: inline-block; }
+  .src { position: absolute; left: 140px; right: 140px; bottom: 122px; font-size: 16px; color: #8a93a3; letter-spacing: 0; }
+  /* S4/S4b negocio */
+  .card .who { margin-top: 24px; font-size: 20px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .06em; }
+  .card .who + h3 { margin-top: 6px; }
+  .biz { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; margin-top: 56px; align-items: center; }
+  .biz .col { display: grid; gap: 22px; }
+  .biz .row { display: flex; gap: 24px; align-items: center; background: #fff; border-radius: 26px; padding: 26px 30px; box-shadow: 0 1px 2px rgba(15,20,32,.05), 0 30px 60px -36px rgba(0,90,214,.35); }
+  .biz .tag { flex: none; width: 150px; text-align: center; font-size: 20px; font-weight: 700; color: var(--blue); background: var(--tint); border-radius: 999px; padding: 8px 0; }
+  .biz b { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; }
+  .biz p { font-size: 23px; color: var(--muted); margin-top: 4px; }
+  .calc { background: var(--ink); color: #fff; border-radius: 32px; padding: 40px 44px; box-shadow: 0 40px 80px -40px rgba(15,20,32,.6); }
+  .calc .k { font-size: 20px; color: #9aa6b8; font-weight: 600; letter-spacing: .02em; }
+  .calc .eq { display: flex; align-items: baseline; gap: 16px; margin-top: 18px; }
+  .calc .eq span { font-size: 58px; font-weight: 800; letter-spacing: -0.04em; }
+  .calc i { font-style: normal; font-size: 22px; color: #9aa6b8; }
+  .calc .x { font-size: 40px; color: var(--red); font-weight: 700; margin-top: 4px; }
+  .calc .line { height: 2px; background: rgba(255,255,255,.15); margin: 22px 0 16px; }
+  .calc .res i { font-size: 24px; margin-left: 4px; }
+  .calc .res { font-size: 72px; font-weight: 800; letter-spacing: -0.045em; color: #7fe0b0; display: flex; align-items: baseline; gap: 14px; }
+  .calc .note { font-size: 17px; color: #7d8898; margin-top: 14px; }
+
+  /* S5 tecnología */
+  .tech { display: grid; grid-template-columns: 1.1fr 1fr; gap: 60px; margin-top: 60px; align-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 18px; }
+  .chip { font-size: 28px; font-weight: 600; padding: 18px 28px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 2px var(--line); }
+  .chip b { color: var(--blue); font-weight: 800; }
+  .code { background: var(--ink); color: #cdd6e4; border-radius: 28px; padding: 36px 40px; font: 500 24px/1.6 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0; box-shadow: 0 40px 80px -40px rgba(15,20,32,.6); }
+  .code .k { color: #ff7b7b; } .code .f { color: #8ab4ff; } .code .c { color: #6b7789; } .code .s { color: #9be3b8; }
+
+  /* S6 demo */
+  #s6 { display: none; place-items: center; text-align: center; background: var(--ink); color: #fff; }
+  #s6.on { display: grid; }
+  #s6 .word { font-size: 260px; font-weight: 800; letter-spacing: -0.06em; line-height: 1; }
+  #s6 .word span { color: var(--red); }
+  #s6 .sub { font-size: 36px; color: #9aa6b8; margin-top: 30px; letter-spacing: 0; }
+  #s6 .ring { position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px; border-radius: 50%; border: 2px solid rgba(255,255,255,.08); animation: ring 3s ease-out infinite; }
+  #s6 .ring:nth-child(2) { animation-delay: 1s; } #s6 .ring:nth-child(3) { animation-delay: 2s; }
+  @keyframes ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+
+  /* S7 cierre */
+  #s7 { text-align: center; padding-top: 200px; }
+  #s7 .logo { width: 140px; height: 140px; margin: 0 auto; }
+  #s7 .name { font-size: 200px; font-weight: 800; letter-spacing: -0.06em; line-height: 1; margin-top: 30px; }
+  #s7 .tag { font-size: 44px; color: var(--muted); margin-top: 20px; }
+  #s7 .logos { display: flex; justify-content: center; align-items: center; gap: 56px; margin-top: 90px; }
+  #s7 .logos img.f { height: 74px; } #s7 .logos img.a { height: 74px; }
+  #s7 .logos .sep { width: 2px; height: 70px; background: var(--line); }
+  #s7 .logos .t { font-size: 28px; color: var(--muted); text-align: left; line-height: 1.3; }
+  #s7 .logos .t b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid-bg"></div>
+
+<!-- 1 · Hook -->
+<section class="slide" id="s1">
+  <span class="eyebrow red in">El problema que nadie ve</span>
+  <h1 class="in d1">Chile produce el cobre del mundo.<br><span class="hl-red">Nadie puede probar</span> de dónde viene.</h1>
+  <div class="big-stat">
+    <div class="stat pop d3"><div class="v">+5 M</div><div class="k">toneladas de cobre al año</div></div>
+    <div class="stat bad pop d5"><div class="v">0</div><div class="k">pruebas verificables al llegar a la obra</div></div>
+  </div>
+</section>
+
+<!-- 2 · Necesidad -->
+<section class="slide" id="s2">
+  <span class="eyebrow red in">La necesidad</span>
+  <h2 class="in d1">El origen de los materiales es una <span class="hl-red">caja negra</span>.</h2>
+  <div class="cards">
+    <div class="card in d3"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+      <h3>Planillas y correos</h3><p>La trazabilidad vive en archivos dispersos que nadie puede auditar.</p></div>
+    <div class="card in d4"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 15l6-6"/></svg></div>
+      <h3>PDFs editables</h3><p>Un certificado de origen se puede adulterar en segundos.</p></div>
+    <div class="card in d5"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+      <h3>Nuevas exigencias</h3><p>El pasaporte digital de productos de la UE y los estándares ESG exigen pruebas.</p></div>
+  </div>
+</section>
+
+<!-- 3 · Approach -->
+<section class="slide" id="s3">
+  <span class="eyebrow in">Nuestra solución</span>
+  <h2 class="in d1">Un <span class="hl">pasaporte digital</span> para cada lote de material.</h2>
+  <div class="flow">
+    <div class="rail"><i></i></div>
+    <div class="node pop d2"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-10 4 6 3-4 5 8z"/><circle cx="17" cy="6" r="2"/></svg></div><h4>Minera</h4><span class="sig">✓ firma</span></div>
+    <div class="node pop d3"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17" cy="17.5" r="1.7"/></svg></div><h4>Transporte</h4><span class="sig">✓ firma</span></div>
+    <div class="node pop d4"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10l5 3V10l5 3V7l8 4v10z"/><path d="M7 17h2M12 17h2M17 17h2"/></svg></div><h4>Fabricante</h4><span class="sig">✓ firma</span></div>
+    <div class="node pop d5"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 21V7l6-3 6 3v14"/><path d="M10 10h1M13 10h1M10 14h1M13 14h1M11 21v-3h2v3"/></svg></div><h4>Constructora</h4><span class="sig">✓ firma</span></div>
+  </div>
+  <div class="chain in d6"><img src="img/avax.svg" alt=""><span>Cada entrega, ubicación y certificado queda en <b>Avalanche</b>: nada se borra ni se reescribe.</span>
+    <div class="blk"><span></span><span></span><span></span><span></span><span></span></div></div>
+</section>
+
+<!-- 4 · Costo del problema -->
+<section class="slide" id="s4">
+  <span class="eyebrow red in">El costo del problema</span>
+  <h2 class="in d1">¿Cuánto cuesta hoy <span class="hl-red">no poder probar</span> el origen?</h2>
+  <div class="pain">
+    <div class="pc in d2"><div class="who">Constructora y mandante</div><div class="big">15–25%</div>
+      <p>del costo de una obra en Chile se pierde en <b>fallas de calidad</b>.</p><div class="ex">Obra de US$ 20 M → <b>US$ 3–5 M</b></div></div>
+    <div class="pc in d3"><div class="who">Control de obra</div><div class="big">3–5%</div>
+      <p>del presupuesto se va en <b>inspección técnica</b> y revisión de documentos.</p><div class="ex">Obra de US$ 20 M → <b>US$ 0,6–1 M</b></div></div>
+    <div class="pc in d4"><div class="who">Minera</div><div class="big" style="font-size:66px;padding-top:12px">US$ 54 mil M</div>
+      <p>en exportaciones de cobre de Chile (2025) dependen de <b>demostrar abastecimiento responsable</b>.</p><div class="ex">La LME puede <b>deslistar marcas</b> que no cumplan</div></div>
+  </div>
+  <div class="src in d5">Fuentes: Revista Ingeniería de Construcción (2019), citando a Gracia y Dzul (2007) · referencia de mercado de honorarios ITO en Chile · Cochilco, Informe de Gestión 2025 · London Metal Exchange, política de abastecimiento responsable.</div>
+</section>
+
+<!-- 4b · Modelo de negocio -->
+<section class="slide" id="s4b">
+  <span class="eyebrow in">Modelo de negocio</span>
+  <h2 class="in d1">SaaS con costo marginal <span class="hl">casi cero</span>.</h2>
+  <div class="biz">
+    <div class="col">
+      <div class="row in d2"><span class="tag">Suscripción</span><div><b>Por empresa</b><p>Panel, roles y usuarios para cada actor de la cadena.</p></div></div>
+      <div class="row in d3"><span class="tag">Uso</span><div><b>Por tonelada trazada</b><p>Escala con el volumen que mueve cada cliente.</p></div></div>
+      <div class="row in d4"><span class="tag">Costo</span><div><b>Centavos por evento</b><p>Registrar en Avalanche cuesta centavos: margen alto.</p></div></div>
+    </div>
+    <div class="calc pop d5">
+      <div class="k">Ejemplo ilustrativo · un solo cliente</div>
+      <div class="eq"><span>US$ 0,50</span><i>por tonelada</i></div>
+      <div class="x">×</div>
+      <div class="eq"><span>~1,3 Mt</span><i>producción anual de Codelco</i></div>
+      <div class="line"></div>
+      <div class="res">≈ US$ 650 mil<i>al año</i></div>
+      <div class="note">Supuesto de precio para dimensionar; no es una cotización.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Tecnología -->
+<section class="slide" id="s5">
+  <span class="eyebrow red in"><img src="img/avax.svg" style="width:26px;height:26px" alt="">Construido sobre Avalanche</span>
+  <h2 class="in d1">Las reglas las garantiza el <span class="hl-red">contrato</span>, no nuestro servidor.</h2>
+  <div class="tech">
+    <div class="chips">
+      <span class="chip pop d2"><b>~2 s</b> por confirmación</span>
+      <span class="chip pop d3">C-Chain · <b>Solidity</b></span>
+      <span class="chip pop d4"><b>43</b> tests · <b>1.800</b> ops aleatorias</span>
+      <span class="chip pop d5">Roles con <b>Core Wallet</b></span>
+      <span class="chip pop d6">Huellas <b>keccak256</b></span>
+    </div>
+    <div class="code in d4"><span class="k">function</span> <span class="f">acceptTransfer</span>(uint256 id) {<br>
+&nbsp;&nbsp;<span class="k">if</span> (lot.pendingOwner != msg.sender)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">revert</span> <span class="f">NotPendingOwner</span>(id, msg.sender);<br>
+&nbsp;&nbsp;lot.owner = msg.sender; <span class="c">// custodia</span><br>
+&nbsp;&nbsp;<span class="f">_record</span>(id, <span class="s">Received</span>); <span class="c">// inmutable</span><br>}</div>
+  </div>
+</section>
+
+<!-- 6 · Demo -->
+<section class="slide" id="s6">
+  <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+  <div><div class="word pop">Demo<span>.</span></div><div class="sub in d2">Veta en Avalanche Fuji · transacciones reales</div></div>
+</section>
+
+<!-- 7 · Cierre -->
+<section class="slide" id="s7">
+  <img class="logo pop" src="img/avax.svg" alt="">
+  <div class="name in d1">Veta</div>
+  <div class="tag in d2">Del yacimiento a la obra, con pruebas.</div>
+  <div class="logos in d4">
+    <img class="f" src="img/fcfm.png" alt="FCFM Universidad de Chile">
+    <span class="sep"></span>
+    <img class="a" src="img/avax.svg" alt="Avalanche">
+    <div class="t"><b>Hackathon Beauchef</b><br>Construido sobre Avalanche</div>
+  </div>
+</section>
+
+<div class="foot" id="foot">
+  <img class="fcfm" src="img/fcfm.png" alt="FCFM"><span class="sep"></span><img class="avax" src="img/avax.svg" alt="Avalanche">
+  <span>Hackathon Beauchef · Avalanche</span>
+  <span class="brand"><img src="img/avax.svg" style="width:30px;height:30px" alt="">Veta<span class="num" id="num"></span></span>
+</div>
+
+<script>
+  // ?s=n → posición en el pitch
+  const ORDER = ["s1", "s2", "s3", "s4", "s5", "s6", "s7"];
+  const n = +(new URLSearchParams(location.search).get("s") || 1);
+  const id = ORDER[n - 1];
+  document.getElementById(id).classList.add("on");
+  document.getElementById("num").textContent = n <= 5 ? `0${n} / 05` : "";
+  if (n >= 6) document.getElementById("foot").style.display = "none";
+  if (id === "s6") document.querySelectorAll(".blob,.grid-bg").forEach((e) => e.style.display = "none");
+</script>
+</body>
+</html>

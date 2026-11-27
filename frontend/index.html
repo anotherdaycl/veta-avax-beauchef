@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veta · Pasaporte de materiales</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Design system inspirado en fintual.cl: blanco + azul de acción, sin sombras, radios grandes, peso 500 */
+  :root {
+    --bg: #f7faff; --panel: #ffffff; --surface: #f0f4fa; --ink: #1b2027; --ink-2: #1b2027; --muted: #697382; --muted-2: #939dac;
+    --line: #dce2ea; --accent: #005ad6; --accent-soft: #dcefff; --accent-ink: #ffffff;
+    --c1: #005ad6; --c2: #64a0ff; --c3: #1b2027; --c4: #00a676; --c5: #939dac;
+    --ok: #00875a; --ok-soft: #e3f6ee; --warn: #b26b00; --warn-soft: #fff4e0; --danger: #d0342c; --danger-soft: #fdecea;
+    --shadow: none;
+    --r-card: 24px; --r-btn: 12px; --r-pill: 9999px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--panel); color: var(--ink); font: 400 14px/22px Figtree, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; }
+  .app { display: grid; grid-template-columns: 384px 1fr; height: 100vh; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  header { padding: 24px 24px 18px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 32px; height: 32px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; color: #fff; font-weight: 500; font-size: 14px; }
+  h1 { font-size: 21px; line-height: 28px; margin: 0; font-weight: 500; letter-spacing: -0.015em; }
+  .sub { color: var(--muted); font-size: 13px; line-height: 20px; margin-top: 2px; }
+  .net { margin-top: 14px; display: inline-flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); background: var(--bg); border-radius: var(--r-pill); padding: 4px 12px 4px 10px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .dot.off { background: var(--warn); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11.5px; letter-spacing: 0; }
+  .scroll { overflow: auto; flex: 1; min-height: 0; }
+  .section-title { font-size: 13px; color: var(--muted); padding: 20px 24px 10px; font-weight: 500; }
+  .lots { display: grid; gap: 10px; padding: 0 16px 6px; }
+  .lot { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; cursor: pointer; background: var(--panel); text-align: left; color: inherit; font: inherit; width: 100%; transition: border-color .15s, background .15s; }
+  .lot:hover { background: var(--bg); }
+  .lot.sel { border-color: var(--accent); background: var(--bg); box-shadow: inset 0 0 0 1px var(--accent); }
+  .lot-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .lot-name { font-weight: 500; font-size: 15px; }
+  .lot-meta { color: var(--muted); font-size: 13px; line-height: 20px; margin-top: 4px; }
+  .chip { font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: var(--r-pill); background: var(--surface); color: var(--muted); white-space: nowrap; }
+  .chip.transit { background: var(--warn-soft); color: var(--warn); }
+  .chip.installed { background: var(--ok-soft); color: var(--ok); }
+  .chip.consumed { background: var(--surface); color: var(--muted-2); }
+  .cert { color: var(--ok); font-size: 13px; font-weight: 500; }
+  .timeline { padding: 4px 24px 28px; }
+  .ev { position: relative; padding: 0 0 16px 24px; }
+  .ev::before { content: ""; position: absolute; left: 5px; top: 16px; bottom: 0; width: 2px; background: var(--line); }
+  .ev:last-child::before { display: none; }
+  .ev .pin { position: absolute; left: 0; top: 5px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--line); }
+  .ev-title { font-weight: 500; }
+  .ev-meta { color: var(--muted); font-size: 12px; line-height: 18px; }
+  .ev.clickable { cursor: pointer; }
+  .ev.clickable:hover .ev-title { color: var(--accent); }
+  main { position: relative; min-height: 0; }
+  #map { position: absolute; inset: 0; background: var(--bg); }
+  .overlay { position: absolute; z-index: 500; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow); }
+  .summary { top: 20px; left: 20px; right: 20px; max-width: 860px; padding: 18px 24px; display: flex; gap: 28px; flex-wrap: wrap; align-items: center; }
+  .stat .k { font-size: 12px; color: var(--muted); }
+  .stat .v { font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; }
+  .controls { bottom: 28px; left: 50%; transform: translateX(-50%); padding: 8px; display: flex; gap: 8px; border-radius: 20px; }
+  button.btn { font: inherit; font-weight: 400; font-size: 14px; border: 1px solid var(--line); background: var(--panel); color: #000; border-radius: var(--r-btn); padding: 10px 16px; cursor: pointer; transition: background .15s; }
+  button.btn:hover { background: var(--bg); }
+  button.btn.primary { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
+  button.btn.primary:hover { background: #004cb8; }
+  button.btn:disabled { opacity: .5; cursor: default; }
+  .legend { bottom: 28px; right: 20px; padding: 14px 18px; font-size: 13px; display: grid; gap: 6px; border-radius: 20px; }
+  .legend .row { display: flex; align-items: center; gap: 10px; }
+  .swatch { width: 24px; height: 0; border-top: 3px solid; border-radius: 2px; }
+  .swatch.dash { border-top-style: dashed; }
+  .err { margin: 12px 24px; padding: 12px 16px; border-radius: var(--r-btn); background: var(--danger-soft); color: var(--danger); font-size: 13px; display: none; }
+  .num-marker { width: 26px; height: 26px; border-radius: 50%; color: #fff; font: 500 12px Figtree, sans-serif; display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(27,32,39,.12); }
+  .truck { font-size: 22px; }
+  .leaflet-popup-content-wrapper { border-radius: 16px; box-shadow: 0 0 0 1px var(--line); }
+  .leaflet-popup-content { font: 13px/20px Figtree, sans-serif; color: var(--ink); }
+  .leaflet-bar { border: 1px solid var(--line) !important; border-radius: var(--r-btn) !important; overflow: hidden; box-shadow: none !important; }
+  /* Core Wallet */
+  .wallet { padding: 16px 24px 18px; border-bottom: 1px solid var(--line); }
+  .mm-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 16px;
+    border-radius: var(--r-btn); border: 1px solid transparent; cursor: pointer; font: 500 15px Figtree, sans-serif; color: #fff;
+    background: #000; transition: background .15s; }
+  .mm-btn:hover { background: #1b2027; }
+  .mm-btn img { width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(255,255,255,.9); }
+  .mm-btn:disabled { opacity: .6; cursor: default; }
+  .mm-hint { font-size: 12px; line-height: 18px; color: var(--muted); margin-top: 8px; text-align: center; }
+  .acct { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--bg); border-radius: 16px; }
+  .acct img { width: 32px; height: 32px; border-radius: 50%; }
+  .acct .who { font-weight: 500; line-height: 20px; }
+  .acct .addr { color: var(--muted); }
+  .acct .fuji { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--accent); background: var(--accent-soft); padding: 2px 10px; border-radius: var(--r-pill); }
+  .actions { display: grid; gap: 10px; margin-top: 12px; }
+  .action { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .action .t { font-weight: 500; font-size: 14px; }
+  .action .m { color: var(--muted); font-size: 13px; margin: 2px 0 10px; }
+  .action .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-sm { font: 400 13px Figtree, sans-serif; border-radius: var(--r-btn); padding: 8px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: #000; }
+  .btn-sm:hover { background: var(--bg); }
+  .btn-sm.go { background: var(--accent); border-color: transparent; color: #fff; }
+  .btn-sm.go:hover { background: #004cb8; }
+  .btn-sm:disabled { opacity: .5; cursor: default; }
+  /* Toasts */
+  .toasts { position: fixed; right: 20px; bottom: 100px; z-index: 2000; display: grid; gap: 8px; width: min(440px, calc(100vw - 32px)); }
+  .toast { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; font-size: 13px; line-height: 20px; }
+  .toast.ok { background: var(--ok-soft); border-color: transparent; } .toast.bad { background: var(--danger-soft); border-color: transparent; } .toast.wait { background: var(--bg); }
+  /* Verificador */
+  .modal-bg { position: fixed; inset: 0; background: rgba(27,32,39,.45); z-index: 1500; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-bg.open { display: flex; }
+  .modal { background: var(--panel); color: var(--ink); border-radius: var(--r-card); width: min(560px, 100%); max-height: 90vh; overflow: auto; }
+  .modal-h { display: flex; justify-content: space-between; align-items: center; padding: 24px 28px 8px; }
+  .modal-h h2 { font-size: 21px; line-height: 28px; font-weight: 500; margin: 0; letter-spacing: -0.015em; }
+  .x { border: 0; background: var(--surface); width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; color: var(--muted); }
+  .modal-b { padding: 16px 28px 28px; }
+  .drop { display: block; border: 1px dashed var(--muted-2); background: var(--bg); border-radius: 20px; padding: 32px 16px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+  .drop.hover { border-color: var(--accent); background: var(--accent-soft); }
+  .drop .big { font-size: 32px; }
+  .drop .t { font-weight: 500; margin-top: 8px; }
+  .drop .m { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .result { margin-top: 16px; border-radius: 20px; padding: 18px 20px; display: none; }
+  .result.ok { display: block; background: var(--ok-soft); }
+  .result.bad { display: block; background: var(--danger-soft); }
+  .result.wait { display: block; background: var(--bg); }
+  .result h3 { margin: 0 0 10px; font-size: 18px; font-weight: 500; }
+  .result dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 13px; }
+  .result dt { color: var(--muted); } .result dd { margin: 0; overflow-wrap: anywhere; }
+  .privacy { font-size: 12px; color: var(--muted); margin-top: 14px; text-align: center; }
+  /* Íconos de línea y elementos propios */
+  .ico { width: 16px; height: 16px; flex: none; vertical-align: -3px; }
+  button.btn, .btn-sm { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .logo-mark { width: 40px; height: 40px; flex: none; }
+  h1 { font-size: 24px; line-height: 30px; }
+  .section-title { font-size: 18px; line-height: 26px; color: var(--ink); padding: 24px 24px 12px; }
+  .lot-id { color: var(--muted); font-weight: 400; }
+  .cert { display: inline-flex; align-items: center; gap: 6px; }
+  .ev .pin { background: var(--pc); }
+  .ev .pin.loc { background: var(--panel); box-shadow: 0 0 0 2px var(--pc); border-width: 0; width: 10px; height: 10px; left: 1px; top: 6px; }
+  .ev-title { display: flex; align-items: center; gap: 6px; }
+  .ev-title .ico { color: var(--muted); width: 14px; height: 14px; }
+  .mover { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0,90,214,.35); position: relative; }
+  .mover::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; background: rgba(0,90,214,.18); animation: pulse 1.4s ease-out infinite; }
+  @keyframes pulse { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+  .drop .big { width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 0; }
+  .drop .big .ico { width: 24px; height: 24px; }
+  .privacy { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .result h3 { display: flex; align-items: center; gap: 10px; }
+  .badge { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; }
+  .result.ok .badge { background: var(--ok); } .result.bad .badge { background: var(--danger); }
+  .badge .ico { width: 18px; height: 18px; }
+  .ext { width: 12px; height: 12px; vertical-align: -1px; margin-left: 2px; }
+  .toast { display: flex; gap: 10px; align-items: flex-start; }
+  .toast > .ico { margin-top: 2px; }
+  .toast.ok > .ico { color: var(--ok); } .toast.bad > .ico { color: var(--danger); } .toast.wait > .ico { color: var(--accent); }
+  .warn-txt { color: var(--warn); font-weight: 500; }
+  /* ── Capas al estilo Fintual: panel celeste + tarjeta blanca flotando encima ── */
+  :root { --tint: #e5effd; --tint-2: #c8dcf6; --sky: #93c2ff; --b1: #005ad6; --b2: #64a0ff; --b3: #a5c8ff; --b4: #ccdcf5;
+    --lift: 0 1px 2px rgba(27,32,39,.04), 0 12px 32px -8px rgba(0,90,214,.18); }
+  aside { background: var(--bg); }
+  header { position: relative; overflow: hidden; margin: 16px 16px 0; padding: 22px 22px 20px; border: 0; border-radius: var(--r-card); background: var(--tint-2); }
+  header .geo { position: absolute; right: -14px; top: -14px; width: 100px; height: 100px; pointer-events: none; }
+  header .brand, header .net { position: relative; }
+  header .sub { color: #3b4a5e; max-width: 210px; }
+  header .net { background: rgba(255,255,255,.75); color: #3b4a5e; }
+  .wallet { margin: 12px 16px 0; padding: 16px; border: 0; border-radius: var(--r-card); background: var(--panel); box-shadow: var(--lift); }
+  .acct { background: var(--tint); }
+  .action { border: 0; background: var(--bg); }
+  .section-title { padding: 28px 24px 12px; }
+  .lots { padding: 0 16px 6px; gap: 12px; }
+  .lot { border: 0; background: var(--panel); box-shadow: 0 1px 2px rgba(27,32,39,.05); border-radius: 20px; padding: 16px 18px; transition: box-shadow .2s, transform .2s; }
+  .lot:hover { background: var(--panel); box-shadow: var(--lift); transform: translateY(-1px); }
+  .lot.sel { background: var(--panel); box-shadow: inset 0 0 0 2px var(--b1), var(--lift); }
+  .timeline { margin: 4px 16px 24px; padding: 20px 20px 8px; background: var(--panel); border-radius: var(--r-card); }
+  #tlTitle { padding-top: 28px; }
+  .overlay { border: 0; box-shadow: var(--lift); }
+  .summary { background: var(--panel); }
+  .controls { background: rgba(255,255,255,.92); backdrop-filter: blur(8px); }
+  .legend { background: rgba(255,255,255,.92); backdrop-filter: blur(8px); }
+  /* Botón secundario celeste (como "Traer mi APV a Fintual") */
+  button.btn:not(.primary), .btn-sm:not(.go) { background: var(--tint); border-color: transparent; color: var(--b1); }
+  button.btn:not(.primary):hover, .btn-sm:not(.go):hover { background: var(--tint-2); }
+  .modal { box-shadow: var(--lift); }
+  .modal-h { background: var(--tint-2); padding: 24px 28px 22px; position: relative; overflow: hidden; }
+  .modal-h h2 { position: relative; max-width: 360px; }
+  .modal-h .geo { position: absolute; right: 64px; top: 50%; width: 36px; height: 36px; margin-top: -18px; }
+  .modal-h .x { position: relative; background: rgba(255,255,255,.8); }
+  .modal-b { padding-top: 24px; }
+  .drop { border-color: var(--sky); background: var(--tint); }
+  .num-marker { box-shadow: 0 2px 6px rgba(0,90,214,.35); }
+  .mm-btn { box-shadow: 0 6px 16px -6px rgba(0,0,0,.45); }
+  /* Selector desplegable de lotes */
+  .lot-dd { position: relative; }
+  .lot-dd-btn { position: relative; padding-right: 48px !important; }
+  .lot-dd-btn .chev { position: absolute; right: 16px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: var(--tint); color: var(--b1); display: grid; place-items: center; transition: transform .2s; }
+  .lot-dd-btn .chev .ico { width: 14px; height: 14px; }
+  .lot-dd.open .lot-dd-btn .chev { transform: rotate(180deg); }
+  .lot-dd-hint { font-size: 12px; color: var(--muted); margin: 0 4px 8px; }
+  .lot-dd-menu { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 50; background: var(--panel); border-radius: 20px; box-shadow: var(--lift), 0 0 0 1px var(--line); padding: 8px; max-height: 60vh; overflow: auto; }
+  .lot-dd.open .lot-dd-menu { display: grid; gap: 4px; }
+  .lot-opt { display: flex; align-items: center; gap: 10px; text-align: left; font: inherit; border: 0; background: none; padding: 10px 12px; border-radius: 12px; cursor: pointer; color: var(--ink); }
+  .lot-opt:hover { background: var(--bg); }
+  .lot-opt.sel { background: var(--tint); }
+  .lot-opt .on { flex: 1; min-width: 0; }
+  .lot-opt .on div:last-child { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Roles, formularios y modo fraude */
+  .roles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .role { font-size: 11.5px; font-weight: 500; padding: 2px 10px; border-radius: var(--r-pill); background: var(--panel); color: var(--b1); box-shadow: inset 0 0 0 1px var(--b3); }
+  .role.none { color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+  .tools { display: flex; gap: 8px; margin-top: 12px; }
+  .tools .btn-sm { flex: 1; }
+  .btn-sm.danger { background: var(--danger-soft); color: var(--danger); }
+  .btn-sm.danger:hover { background: #fadad7; }
+  .field { display: grid; gap: 6px; margin-bottom: 16px; }
+  .field label { font-size: 13px; color: var(--muted); }
+  .field input, .field select { font: inherit; font-size: 15px; padding: 11px 14px; border: 1px solid var(--line); border-radius: var(--r-btn); background: var(--panel); color: var(--ink); }
+  .field input:focus, .field select:focus { outline: 2px solid var(--b3); border-color: var(--b1); }
+  .field .hint { font-size: 12px; color: var(--muted); }
+  .form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+  .steps { margin: 4px 0 16px; padding: 14px 16px; background: var(--bg); border-radius: 16px; font-size: 13px; color: var(--muted); }
+  .steps b { color: var(--ink); font-weight: 500; }
+  .pick { display: grid; gap: 8px; }
+  .pick button { text-align: left; font: inherit; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; display: flex; align-items: center; gap: 10px; }
+  .pick button:hover { border-color: var(--b1); background: var(--bg); }
+  .pick button small { color: var(--muted); margin-left: auto; }
+  .fraud-res { margin-top: 14px; padding: 16px 18px; border-radius: 16px; font-size: 13px; display: none; }
+  .fraud-res.show { display: block; background: var(--danger-soft); }
+  .fraud-res.ok { display: block; background: var(--warn-soft); }
+  .fraud-res h4 { margin: 0 0 6px; font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .fraud-res code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; background: rgba(255,255,255,.7); padding: 1px 6px; border-radius: 6px; }
+  /* Visor de certificados */
+  .cert-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 5px 10px; border-radius: var(--r-pill); background: var(--ok-soft); color: var(--ok); font-size: 12px; font-weight: 500; cursor: pointer; border: 0; font-family: inherit; }
+  .cert-link:hover { filter: brightness(.97); }
+  .cert-link .go { color: var(--b1); margin-left: 2px; }
+  .stat.cert-stat .v { display: flex; }
+  .stat.cert-stat .btn-sm { padding: 5px 12px; }
+  .modal.wide { width: min(980px, 100%); }
+  .pdf-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 14px 18px; border-radius: 16px; margin-bottom: 14px; font-size: 13px; }
+  .pdf-meta.ok { background: var(--ok-soft); } .pdf-meta.bad { background: var(--danger-soft); } .pdf-meta.wait { background: var(--bg); }
+  .pdf-meta .t { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 14px; }
+  .pdf-meta.ok .t .ico { color: var(--ok); } .pdf-meta.bad .t .ico { color: var(--danger); }
+  .pdf-meta .m { color: var(--muted); }
+  .pdf-frame { width: 100%; height: 62vh; border: 0; border-radius: 16px; background: var(--surface); }
+  @media (max-width: 820px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: 55vh auto; height: auto; }
+    main { order: -1; height: 55vh; }
+    aside { border-right: 0; border-top: 1px solid var(--line); }
+    .legend { display: none; }
+    .summary { left: 12px; right: 12px; top: 12px; padding: 12px 16px; gap: 6px 16px; border-radius: 20px; }
+    .stat .v { font-size: 15px; line-height: 22px; }
+    .stat .k { font-size: 11px; }
+    .controls { left: 12px; right: 12px; transform: none; bottom: 28px; justify-content: center; padding: 6px; gap: 6px; }
+    button.btn { padding: 8px 10px; font-size: 13px; line-height: 17px; flex: 1 1 0; min-width: 0; }
+    .leaflet-control-zoom { display: none; }
+    header { margin: 12px 12px 0; } .wallet { margin: 12px 12px 0; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <header>
+      
+      <div class="brand"><svg class="logo-mark" viewBox="0 0 1503 1504" aria-label="Avalanche"><rect x="287" y="258" width="928" height="844" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M1502.5 752C1502.5 1166.77 1166.27 1503 751.5 1503C336.734 1503 0.5 1166.77 0.5 752C0.5 337.234 336.734 1 751.5 1C1166.27 1 1502.5 337.234 1502.5 752ZM538.688 1050.86H392.94C362.314 1050.86 347.186 1050.86 337.962 1044.96C327.999 1038.5 321.911 1027.8 321.173 1015.99C320.619 1005.11 328.184 991.822 343.312 965.255L703.182 330.935C718.495 303.999 726.243 290.531 736.021 285.55C746.537 280.2 759.083 280.2 769.599 285.55C779.377 290.531 787.126 303.999 802.438 330.935L876.42 460.079L876.797 460.738C893.336 489.635 901.723 504.289 905.385 519.669C909.443 536.458 909.443 554.169 905.385 570.958C901.695 586.455 893.393 601.215 876.604 630.549L687.573 964.702L687.084 965.558C670.436 994.693 661.999 1009.46 650.306 1020.6C637.576 1032.78 622.263 1041.63 605.474 1046.62C590.161 1050.86 573.004 1050.86 538.688 1050.86ZM906.75 1050.86H1115.59C1146.4 1050.86 1161.9 1050.86 1171.13 1044.78C1181.09 1038.32 1187.36 1027.43 1187.92 1015.63C1188.45 1005.1 1181.05 992.33 1166.55 967.307C1166.05 966.455 1165.55 965.588 1165.04 964.706L1060.43 785.75L1059.24 783.735C1044.54 758.877 1037.12 746.324 1027.59 741.472C1017.08 736.121 1004.71 736.121 994.199 741.472C984.605 746.453 976.857 759.552 961.544 785.934L857.306 964.891L856.949 965.507C841.69 991.847 834.064 1005.01 834.614 1015.81C835.352 1027.62 841.44 1038.5 851.402 1044.96C860.443 1050.86 875.94 1050.86 906.75 1050.86Z" fill="#E84142"/></svg><div><h1 style="font-weight:700">Veta</h1><div class="sub">Pasaporte de materiales on-chain</div></div></div>
+      <div class="net"><span class="dot off" id="netDot"></span><span id="netTxt">Conectando a Avalanche Fuji…</span></div>
+    </header>
+    <div class="wallet" id="wallet"></div>
+    <div class="err" id="err"></div>
+    <div class="scroll">
+      <div class="section-title">Lote</div>
+      <div class="lots" id="lots"></div>
+      <div class="section-title" id="tlTitle">Recorrido</div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </aside>
+  <main>
+    <div id="map"></div>
+    <div class="overlay summary" id="summary"></div>
+    <div class="overlay controls">
+      <button class="btn" id="verify" data-icon="shield">Verificar documento</button>
+      <button class="btn primary" id="play" data-icon="play">Reproducir ruta</button>
+      <button class="btn" id="fit">Ver todo</button>
+    </div>
+    <div class="overlay legend" id="legend"></div>
+  </main>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<div class="modal-bg" id="vmodal">
+  <div class="modal" role="dialog" aria-labelledby="vtitle">
+    <div class="modal-h"><svg class="geo" viewBox="0 0 1503 1504" aria-hidden="true"><rect x="287" y="258" width="928" height="844" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M1502.5 752C1502.5 1166.77 1166.27 1503 751.5 1503C336.734 1503 0.5 1166.77 0.5 752C0.5 337.234 336.734 1 751.5 1C1166.27 1 1502.5 337.234 1502.5 752ZM538.688 1050.86H392.94C362.314 1050.86 347.186 1050.86 337.962 1044.96C327.999 1038.5 321.911 1027.8 321.173 1015.99C320.619 1005.11 328.184 991.822 343.312 965.255L703.182 330.935C718.495 303.999 726.243 290.531 736.021 285.55C746.537 280.2 759.083 280.2 769.599 285.55C779.377 290.531 787.126 303.999 802.438 330.935L876.42 460.079L876.797 460.738C893.336 489.635 901.723 504.289 905.385 519.669C909.443 536.458 909.443 554.169 905.385 570.958C901.695 586.455 893.393 601.215 876.604 630.549L687.573 964.702L687.084 965.558C670.436 994.693 661.999 1009.46 650.306 1020.6C637.576 1032.78 622.263 1041.63 605.474 1046.62C590.161 1050.86 573.004 1050.86 538.688 1050.86ZM906.75 1050.86H1115.59C1146.4 1050.86 1161.9 1050.86 1171.13 1044.78C1181.09 1038.32 1187.36 1027.43 1187.92 1015.63C1188.45 1005.1 1181.05 992.33 1166.55 967.307C1166.05 966.455 1165.55 965.588 1165.04 964.706L1060.43 785.75L1059.24 783.735C1044.54 758.877 1037.12 746.324 1027.59 741.472C1017.08 736.121 1004.71 736.121 994.199 741.472C984.605 746.453 976.857 759.552 961.544 785.934L857.306 964.891L856.949 965.507C841.69 991.847 834.064 1005.01 834.614 1015.81C835.352 1027.62 841.44 1038.5 851.402 1044.96C860.443 1050.86 875.94 1050.86 906.75 1050.86Z" fill="#E84142"/></svg><h2 id="vtitle">Verificar autenticidad de un documento</h2><button class="x" id="vclose" aria-label="Cerrar" data-icon="x"></button></div>
+    <div class="modal-b">
+      <label class="drop" id="drop">
+        <div class="big" data-icon="file"></div>
+        <div class="t">Arrastra aquí un certificado o haz clic para elegirlo</div>
+        <div class="m">Se calcula su huella digital (keccak256) y se compara con la registrada en Avalanche</div>
+        <input type="file" id="vfile" hidden>
+      </label>
+      <div class="result" id="vres"></div>
+      <div class="privacy" data-icon="lock">El archivo nunca sale de tu computador: la huella se calcula en este navegador.</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="fmodal">
+  <div class="modal" role="dialog" aria-labelledby="ftitle">
+    <div class="modal-h"><svg class="geo" viewBox="0 0 1503 1504" aria-hidden="true"><rect x="287" y="258" width="928" height="844" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M1502.5 752C1502.5 1166.77 1166.27 1503 751.5 1503C336.734 1503 0.5 1166.77 0.5 752C0.5 337.234 336.734 1 751.5 1C1166.27 1 1502.5 337.234 1502.5 752ZM538.688 1050.86H392.94C362.314 1050.86 347.186 1050.86 337.962 1044.96C327.999 1038.5 321.911 1027.8 321.173 1015.99C320.619 1005.11 328.184 991.822 343.312 965.255L703.182 330.935C718.495 303.999 726.243 290.531 736.021 285.55C746.537 280.2 759.083 280.2 769.599 285.55C779.377 290.531 787.126 303.999 802.438 330.935L876.42 460.079L876.797 460.738C893.336 489.635 901.723 504.289 905.385 519.669C909.443 536.458 909.443 554.169 905.385 570.958C901.695 586.455 893.393 601.215 876.604 630.549L687.573 964.702L687.084 965.558C670.436 994.693 661.999 1009.46 650.306 1020.6C637.576 1032.78 622.263 1041.63 605.474 1046.62C590.161 1050.86 573.004 1050.86 538.688 1050.86ZM906.75 1050.86H1115.59C1146.4 1050.86 1161.9 1050.86 1171.13 1044.78C1181.09 1038.32 1187.36 1027.43 1187.92 1015.63C1188.45 1005.1 1181.05 992.33 1166.55 967.307C1166.05 966.455 1165.55 965.588 1165.04 964.706L1060.43 785.75L1059.24 783.735C1044.54 758.877 1037.12 746.324 1027.59 741.472C1017.08 736.121 1004.71 736.121 994.199 741.472C984.605 746.453 976.857 759.552 961.544 785.934L857.306 964.891L856.949 965.507C841.69 991.847 834.064 1005.01 834.614 1015.81C835.352 1027.62 841.44 1038.5 851.402 1044.96C860.443 1050.86 875.94 1050.86 906.75 1050.86Z" fill="#E84142"/></svg><h2 id="ftitle"></h2><button class="x" id="fclose" aria-label="Cerrar" data-icon="x"></button></div>
+    <div class="modal-b" id="fbody"></div>
+  </div>
+</div>
+<div class="modal-bg" id="pmodal">
+  <div class="modal wide" role="dialog" aria-labelledby="ptitle">
+    <div class="modal-h"><svg class="geo" viewBox="0 0 1503 1504" aria-hidden="true"><rect x="287" y="258" width="928" height="844" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M1502.5 752C1502.5 1166.77 1166.27 1503 751.5 1503C336.734 1503 0.5 1166.77 0.5 752C0.5 337.234 336.734 1 751.5 1C1166.27 1 1502.5 337.234 1502.5 752ZM538.688 1050.86H392.94C362.314 1050.86 347.186 1050.86 337.962 1044.96C327.999 1038.5 321.911 1027.8 321.173 1015.99C320.619 1005.11 328.184 991.822 343.312 965.255L703.182 330.935C718.495 303.999 726.243 290.531 736.021 285.55C746.537 280.2 759.083 280.2 769.599 285.55C779.377 290.531 787.126 303.999 802.438 330.935L876.42 460.079L876.797 460.738C893.336 489.635 901.723 504.289 905.385 519.669C909.443 536.458 909.443 554.169 905.385 570.958C901.695 586.455 893.393 601.215 876.604 630.549L687.573 964.702L687.084 965.558C670.436 994.693 661.999 1009.46 650.306 1020.6C637.576 1032.78 622.263 1041.63 605.474 1046.62C590.161 1050.86 573.004 1050.86 538.688 1050.86ZM906.75 1050.86H1115.59C1146.4 1050.86 1161.9 1050.86 1171.13 1044.78C1181.09 1038.32 1187.36 1027.43 1187.92 1015.63C1188.45 1005.1 1181.05 992.33 1166.55 967.307C1166.05 966.455 1165.55 965.588 1165.04 964.706L1060.43 785.75L1059.24 783.735C1044.54 758.877 1037.12 746.324 1027.59 741.472C1017.08 736.121 1004.71 736.121 994.199 741.472C984.605 746.453 976.857 759.552 961.544 785.934L857.306 964.891L856.949 965.507C841.69 991.847 834.064 1005.01 834.614 1015.81C835.352 1027.62 841.44 1038.5 851.402 1044.96C860.443 1050.86 875.94 1050.86 906.75 1050.86Z" fill="#E84142"/></svg><h2 id="ptitle">Certificado</h2><button class="x" id="pclose" aria-label="Cerrar" data-icon="x"></button></div>
+    <div class="modal-b"><div class="pdf-meta wait" id="pmeta"></div><iframe class="pdf-frame" id="pframe" title="Certificado PDF"></iframe></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
+<script src="config.js"></script>
+<script>
+const D = window.DEPLOY;
+// Íconos de línea (trazo 1.75, estilo sobrio). Uso: I("check")
+const ICONS = {
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.3"/>',
+  pin: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  building: '<path d="M4 21h16M6 21V7l6-3 6 3v14"/><path d="M10 10h1M13 10h1M10 14h1M13 14h1M11 21v-3h2v3"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+  stop: '<rect x="7" y="7" width="10" height="10" rx="1.5"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  shield: '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  gps: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/>',
+  ext: '<path d="M9 6h9v9M18 6L7 17"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
+  recycle: '<path d="M7 19H4.5l3.5-6M17 19h2.5L16 13M9.5 5.5L12 3l2.5 2.5M8 13l-2-3.5M18 9.5l-2 3.5M12 3v6"/>',
+  down: '<path d="M12 5v12M6 12l6 6 6-6"/>',
+  mask: '<path d="M3 10c3-3 15-3 18 0-1 5-4 7-6 7-1.5 0-2-1.5-3-1.5S10.5 17 9 17c-2 0-5-2-6-7z"/><circle cx="8.5" cy="11.5" r="1.3"/><circle cx="15.5" cy="11.5" r="1.3"/>',
+};
+const I = (n, cls = "") => `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+document.querySelectorAll("[data-icon]").forEach((e) => e.insertAdjacentHTML("afterbegin", I(e.dataset.icon)));
+// Nombre legible del material (on-chain se guarda en mayúsculas sin tildes)
+const NICE = { "COBRE CATODO": "Cobre cátodo", "HORMIGON H30": "Hormigón H30", "ARIDO": "Árido", "CEMENTO": "Cemento",
+  "CONCENTRADO COBRE": "Concentrado de cobre", "MOLIBDENO": "Molibdeno", "ACERO A630": "Acero A630" };
+const nice = (t) => NICE[t] || (t ? t.charAt(0) + t.slice(1).toLowerCase() : "");
+const STATUS = ["Creado", "En tránsito", "Recibido", "Procesado", "Instalado", "Dado de baja", "Reciclado", "Consumido"];
+const STATUS_CLASS = { 1: "transit", 4: "installed", 7: "consumed" };
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const PALETTE = ["--c1", "--c2", "--c3", "--c4", "--c5"];
+const $ = (id) => document.getElementById(id);
+
+const provider = new ethers.JsonRpcProvider(D.rpc, D.chainId, { staticNetwork: true });
+const contract = new ethers.Contract(D.address, D.abi, provider);
+
+let lots = new Map();       // id -> {id, lot, history, locs, certified}
+let selected = null;
+let layers = [];
+let playing = null;
+
+// ── Utilidades ──────────────────────────────────────────────────────────────
+const actorName = (a) => D.actors[a] || D.actors[Object.keys(D.actors).find((k) => k.toLowerCase() === a.toLowerCase())] || short(a);
+const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
+const txt32 = (h) => { try { const s = ethers.decodeBytes32String(h); return /^[\x20-\x7EÀ-ÿ]+$/.test(s) ? s : ""; } catch { return ""; } };
+const fmtTime = (t) => new Date(Number(t) * 1000).toLocaleString("es-CL", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const fmtQty = (q, type) => {
+  const n = Number(q);
+  if (/COBRE/.test(type)) return (n / 1e6).toLocaleString("es-CL", { maximumFractionDigits: 1 }) + " t";
+  return (n / 1000).toLocaleString("es-CL", { maximumFractionDigits: 1 }) + " t";
+};
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ── Carga desde la blockchain ───────────────────────────────────────────────
+async function load() {
+  const next = Number(await contract.nextId());
+  const ids = Array.from({ length: next - 1 }, (_, i) => i + 1);
+  const rows = await Promise.all(ids.map(async (id) => {
+    const [lot, history, locs, certified, certs] = await Promise.all([
+      contract.getLot(id), contract.getHistory(id, 0, 100), contract.getLocations(id, 0, 100), contract.isCertified(id),
+      contract.getCertifications(id),
+    ]);
+    return { id, lot, history, locs, certified, certs, type: txt32(lot.materialType) };
+  }));
+  lots = new Map(rows.map((r) => [r.id, r]));
+  const block = await provider.getBlockNumber();
+  $("netDot").classList.remove("off");
+  $("netTxt").innerHTML = `Avalanche Fuji · bloque ${block.toLocaleString("es-CL")} · <a class="mono" target="_blank" href="${D.explorer}/address/${D.address}">${short(D.address)}</a>`;
+}
+
+// Ancestros (procedencia) en orden: del más antiguo al lote elegido
+function lineage(id, acc = new Map(), depth = 0) {
+  const r = lots.get(id);
+  if (!r) return acc;
+  for (const p of r.lot.parents) lineage(Number(p), acc, depth + 1);
+  if (!acc.has(id)) acc.set(id, depth);
+  return acc;
+}
+
+// Certificaciones vigentes del lote o de sus lotes de origen (procedencia)
+function certsFor(id) {
+  const now = Date.now() / 1000, out = [];
+  for (const lid of [...lineage(id).keys()].reverse()) {
+    const r = lots.get(lid);
+    // la más reciente primero
+    const own = [];
+    (r.certs || []).forEach((c, i) => { if (!c.revoked && Number(c.validUntil) > now) own.push({ lid, c, i }); });
+    out.push(...own.sort((x, y) => Number(y.c.issuedAt) - Number(x.c.issuedAt)));
+  }
+  return out;
+}
+
+// ── Lista de lotes ──────────────────────────────────────────────────────────
+let ddOpen = false;
+function lotCard(r) {
+  const st = Number(r.lot.status);
+  const parents = r.lot.parents.length ? ` · viene de lote ${r.lot.parents.map(String).join(" + ")}` : "";
+  const cs = certsFor(r.id);
+  return `<div class="lot-top"><span class="lot-name">${esc(nice(r.type))} <span class="lot-id">· Lote ${r.id}</span></span><span class="chip ${STATUS_CLASS[st] || ""}">${STATUS[st]}</span></div>
+    <div class="lot-meta">${fmtQty(r.lot.quantity, r.type)} · ${esc(actorName(r.lot.owner))}${parents}
+    ${r.lot.pendingOwner !== ethers.ZeroAddress ? `<br>En camino a ${esc(actorName(r.lot.pendingOwner))}` : ""}</div>
+    ${cs.length ? `<span class="cert-link" role="button" tabindex="0" data-cert="${cs[0].lid}:${cs[0].i}">${I("shield")}${cs[0].lid === r.id ? "Certificado vigente" : "Certificado de origen · lote " + cs[0].lid}<span class="go">Ver PDF</span></span>` : ""}`;
+}
+function renderLots() {
+  const cur = lots.get(selected);
+  if (!cur) return;
+  const list = [...lots.values()].reverse();
+  $("lots").innerHTML = `<div class="lot-dd ${ddOpen ? "open" : ""}" id="ldd">
+    <div class="lot-dd-hint">${list.length} lotes en la blockchain · elige uno para ver su trazabilidad</div>
+    <button class="lot sel lot-dd-btn" id="lddbtn" aria-haspopup="listbox" aria-expanded="${ddOpen}">${lotCard(cur)}<span class="chev">${I("down")}</span></button>
+    <div class="lot-dd-menu" role="listbox">${list.map((r) => {
+      const st = Number(r.lot.status);
+      return `<button class="lot-opt ${r.id === selected ? "sel" : ""}" role="option" data-id="${r.id}">
+        <span class="on"><div><b style="font-weight:500">${esc(nice(r.type))}</b> <span class="lot-id">· Lote ${r.id}</span></div>
+        <div>${fmtQty(r.lot.quantity, r.type)} · ${esc(actorName(r.lot.owner))}</div></span>
+        <span class="chip ${STATUS_CLASS[st] || ""}">${STATUS[st]}</span></button>`;
+    }).join("")}</div></div>`;
+  $("lddbtn").onclick = (ev) => {
+    const ce = ev.target.closest("[data-cert]");
+    if (ce) { ev.stopPropagation(); const [lid, i] = ce.dataset.cert.split(":").map(Number); return openCert(lid, i); }
+    ddOpen = !ddOpen; $("ldd").classList.toggle("open", ddOpen); $("lddbtn").setAttribute("aria-expanded", ddOpen);
+  };
+  $("ldd").querySelectorAll(".lot-opt").forEach((o) => o.onclick = () => { ddOpen = false; select(+o.dataset.id, true); });
+}
+document.addEventListener("click", (e) => {
+  if (ddOpen && !e.target.closest("#ldd")) { ddOpen = false; $("ldd")?.classList.remove("open"); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ddOpen) { ddOpen = false; $("ldd")?.classList.remove("open"); } });
+
+// ── Mapa ────────────────────────────────────────────────────────────────────
+const FIT = innerWidth < 820 ? { paddingTopLeft: [30, 150], paddingBottomRight: [30, 80], maxZoom: 12 } : { paddingTopLeft: [60, 130], paddingBottomRight: [60, 100], maxZoom: 12 };
+const dark = false; // el design system es solo claro
+const map = L.map("map", { zoomControl: false, attributionControl: true }).setView([-30, -70.5], 5);
+L.control.zoom({ position: "topright" }).addTo(map);
+const base = `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${dark ? "Dark" : "Light"}_Gray_Base/MapServer/tile/{z}/{y}/{x}`;
+L.tileLayer(base, { attribution: "Tiles &copy; Esri", maxZoom: 16 }).addTo(map);
+L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${dark ? "Dark" : "Light"}_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16 }).addTo(map);
+
+function numIcon(n, color) {
+  return L.divIcon({ className: "", html: `<div class="num-marker" style="background:${color}">${n}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
+}
+
+function drawRoute(id) {
+  layers.forEach((l) => map.removeLayer(l));
+  layers = [];
+  const lin = lineage(id);
+  const order = [...lin.keys()];
+  const colorOf = new Map(order.map((lid, i) => [lid, css(PALETTE[(order.length - 1 - i) % PALETTE.length])]));
+  const all = [];
+  let n = 0;
+  const legend = [];
+  const groups = new Map();
+  for (const lid of order) {
+    const r = lots.get(lid);
+    const color = colorOf.get(lid);
+    const isSel = lid === id;
+    // Empalmar con el último punto del padre para que la ruta sea continua
+    const pts = [];
+    for (const p of r.lot.parents) {
+      const pl = lots.get(Number(p)).locs;
+      if (pl.length) pts.push([Number(pl[pl.length - 1].lat) / 1e6, Number(pl[pl.length - 1].lng) / 1e6]);
+    }
+    for (const l of r.locs) pts.push([Number(l.lat) / 1e6, Number(l.lng) / 1e6]);
+    if (pts.length > 1) {
+      const line = L.polyline(pts, { color, weight: isSel ? 5 : 3, opacity: isSel ? 0.95 : 0.7, dashArray: isSel ? null : "6 8" }).addTo(map);
+      layers.push(line);
+    }
+    r.locs.forEach((l) => {
+      n++;
+      const ll = [Number(l.lat) / 1e6, Number(l.lng) / 1e6];
+      all.push(ll);
+      const line = `<b>${esc(txt32(l.label))}</b><br>${esc(nice(r.type))} · lote ${lid}<br>${esc(actorName(l.actor))} <span style="color:#888">${fmtTime(l.timestamp)}</span>`;
+      // Un solo marcador por lugar: si ya hay uno ahí, se agrega el evento a su popup
+      const key = ll.map((x) => x.toFixed(4)).join(",");
+      const g = groups.get(key);
+      if (g) { g.lines.push(line); g.marker.setPopupContent(g.lines.join("<hr style='border:0;border-top:1px solid #ddd'>")); if (isSel) g.marker.setIcon(numIcon(g.first, color)); return; }
+      const m = L.marker(ll, { icon: numIcon(n, color), zIndexOffset: isSel ? 500 : 0 }).addTo(map).bindPopup(line);
+      groups.set(key, { marker: m, lines: [line], first: n });
+      layers.push(m);
+    });
+    legend.push(`<div class="row"><span class="swatch ${isSel ? "" : "dash"}" style="border-color:${color}"></span>${esc(nice(r.type))} · lote ${lid}${isSel ? "" : " (origen)"}</div>`);
+  }
+  $("legend").innerHTML = legend.join("");
+  if (all.length) map.fitBounds(all, FIT);
+  return all;
+}
+
+// ── Línea de tiempo y resumen ───────────────────────────────────────────────
+function renderTimeline(id) {
+  const order = [...lineage(id).keys()];
+  const colorOf = new Map(order.map((lid, i) => [lid, css(PALETTE[(order.length - 1 - i) % PALETTE.length])]));
+  const evs = [];
+  for (const lid of order) {
+    const r = lots.get(lid);
+    r.history.forEach((h) => {
+      const st = Number(h.status);
+      let title = STATUS[st];
+      if (st === 1) title = `Despachado a ${actorName(h.counterparty)}`;
+      if (st === 2 || (st === 5 && h.counterparty !== ethers.ZeroAddress)) title = `Recibido por ${actorName(h.actor)}`;
+      if (st === 0) title = r.lot.parents.length ? `Creado desde lote ${r.lot.parents.map(String).join(" + ")}` : `Registrado en origen`;
+      if (st === 7) title = "Consumido (transformado)";
+      const extra = txt32(h.dataHash);
+      evs.push({ t: Number(h.timestamp), lid, title: title + (extra ? ` · ${extra}` : ""), who: actorName(h.actor), color: colorOf.get(lid) });
+    });
+    r.locs.forEach((l) => evs.push({
+      t: Number(l.timestamp), lid, title: txt32(l.label), loc: true, who: actorName(l.actor), color: colorOf.get(lid),
+      ll: [Number(l.lat) / 1e6, Number(l.lng) / 1e6],
+    }));
+  }
+  evs.sort((a, b) => a.t - b.t);
+  $("tlTitle").textContent = `Recorrido · ${evs.length} eventos en la blockchain`;
+  $("timeline").innerHTML = "";
+  for (const e of evs) {
+    const d = document.createElement("div");
+    d.className = "ev" + (e.ll ? " clickable" : "");
+    d.innerHTML = `<span class="pin ${e.loc ? "loc" : ""}" style="--pc:${e.color}"></span><div class="ev-title">${e.loc ? I("pin") : ""}${esc(e.title)}</div>
+      <div class="ev-meta">Lote ${e.lid} · ${esc(e.who)} · ${fmtTime(e.t)}</div>`;
+    if (e.ll) d.onclick = () => map.flyTo(e.ll, 11, { duration: 0.8 });
+    $("timeline").appendChild(d);
+  }
+}
+
+function haversine(a, b) {
+  const R = 6371, toR = (x) => (x * Math.PI) / 180;
+  const dLat = toR(b[0] - a[0]), dLng = toR(b[1] - a[1]);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toR(a[0])) * Math.cos(toR(b[0])) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+function renderSummary(id) {
+  const r = lots.get(id);
+  const order = [...lineage(id).keys()];
+  // distancia: suma por cada lote de su tramo (incluye empalme con el padre)
+  let km = 0, actors = new Set(), events = 0, origin = null;
+  for (const lid of order) {
+    const x = lots.get(lid);
+    const pts = x.locs.map((l) => [Number(l.lat) / 1e6, Number(l.lng) / 1e6]);
+    for (let i = 1; i < pts.length; i++) km += haversine(pts[i - 1], pts[i]);
+    x.history.forEach((h) => actors.add(h.actor));
+    events += x.history.length + x.locs.length;
+    if (!x.lot.parents.length && x.locs.length && !origin) origin = txt32(x.locs[0].label);
+  }
+  const st = Number(r.lot.status);
+  $("summary").innerHTML = `
+    <div class="stat"><div class="k">Lote ${id}</div><div class="v">${esc(nice(r.type))}</div></div>
+    <div class="stat"><div class="k">Estado</div><div class="v">${STATUS[st]}</div></div>
+    <div class="stat"><div class="k">Origen</div><div class="v">${esc(origin || "—")}</div></div>
+    <div class="stat"><div class="k">Recorrido</div><div class="v">${Math.round(km).toLocaleString("es-CL")} km</div></div>
+    <div class="stat"><div class="k">Actores</div><div class="v">${actors.size}</div></div>
+    <div class="stat"><div class="k">Eventos</div><div class="v">${events}</div></div>`;
+  const cs = certsFor(id);
+  if (cs.length) {
+    const d = document.createElement("div");
+    d.className = "stat cert-stat";
+    d.innerHTML = `<div class="k">Certificado</div><div class="v"><button class="btn-sm">${I("file")}Ver PDF</button></div>`;
+    d.querySelector("button").onclick = () => openCert(cs[0].lid, cs[0].i);
+    $("summary").appendChild(d);
+  }
+}
+
+// ── Visor de certificados: descarga por huella y verifica contra la blockchain ──
+let pdfUrl = null;
+$("pclose").onclick = () => closeCert();
+$("pmodal").onclick = (e) => { if (e.target.id === "pmodal") closeCert(); };
+function closeCert() { $("pmodal").classList.remove("open"); $("pframe").src = "about:blank"; if (pdfUrl) URL.revokeObjectURL(pdfUrl); pdfUrl = null; }
+async function openCert(lid, i) {
+  const r = lots.get(lid), c = r.certs[i];
+  const meta = $("pmeta");
+  $("ptitle").textContent = `Certificado · ${nice(r.type)} · lote ${lid}`;
+  meta.className = "pdf-meta wait";
+  meta.innerHTML = `<span class="t">${I("clock")}Descargando y verificando huella…</span>`;
+  $("pframe").src = "about:blank";
+  $("pmodal").classList.add("open");
+  try {
+    const res = await fetch(`documentos/${c.docHash.toLowerCase()}.pdf`);
+    if (!res.ok) throw new Error("no está en el repositorio de documentos");
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    const h = ethers.keccak256(bytes);
+    const okHash = h.toLowerCase() === c.docHash.toLowerCase();
+    meta.className = "pdf-meta " + (okHash ? "ok" : "bad");
+    meta.innerHTML = okHash
+      ? `<span class="t">${I("check")}Coincide con la huella registrada en Avalanche</span>
+         <span class="m">Firmado por ${esc(actorName(c.certifier))} · ${fmtTime(c.issuedAt)} · vigente hasta ${new Date(Number(c.validUntil) * 1000).toLocaleDateString("es-CL")}</span>
+         <span class="m" id="ptx"></span>`
+      : `<span class="t">${I("alert")}El archivo NO coincide con la huella registrada: fue modificado</span>`;
+    pdfUrl = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    $("pframe").src = pdfUrl;
+    if (okHash) findCertTx(lid, c.docHash, Number(c.issuedAt)).then((t) => { if (t && $("ptx")) $("ptx").innerHTML = `Bloque ${t.block.toLocaleString("es-CL")} · ${txLink(t.tx)}`; }).catch(() => {});
+  } catch (e) {
+    meta.className = "pdf-meta bad";
+    meta.innerHTML = `<span class="t">${I("alert")}Documento no disponible</span><span class="m">Su huella está en la blockchain, pero el archivo ${esc(e.message)}.</span>`;
+  }
+}
+
+let currentPts = [];
+function select(id, fit) {
+  selected = id;
+  stopPlay();
+  renderLots();
+  currentPts = drawRoute(id);
+  renderTimeline(id);
+  renderSummary(id);
+}
+
+// ── Animación ───────────────────────────────────────────────────────────────
+function stopPlay() {
+  if (playing) { cancelAnimationFrame(playing.raf); map.removeLayer(playing.marker); playing = null; }
+  $("play").innerHTML = I("play") + "Reproducir ruta";
+}
+$("play").onclick = () => {
+  if (playing) return stopPlay();
+  // Ruta completa en orden cronológico (ancestros → lote)
+  const order = [...lineage(selected).keys()];
+  const pts = order.flatMap((lid) => lots.get(lid).locs.map((l) => ({ t: Number(l.timestamp), ll: [Number(l.lat) / 1e6, Number(l.lng) / 1e6] })))
+    .sort((a, b) => a.t - b.t).map((p) => p.ll);
+  if (pts.length < 2) return;
+  const segs = [];
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) { const d = Math.max(haversine(pts[i - 1], pts[i]), 1); segs.push(d); total += d; }
+  const marker = L.marker(pts[0], { icon: L.divIcon({ className: "", html: '<div class="mover"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), zIndexOffset: 1000 }).addTo(map);
+  const duration = 9000, start = performance.now();
+  playing = { marker, raf: 0 };
+  $("play").innerHTML = I("stop") + "Detener";
+  map.fitBounds(pts, FIT);
+  const step = (now) => {
+    const k = Math.min((now - start) / duration, 1);
+    let dist = k * total, i = 0;
+    while (i < segs.length - 1 && dist > segs[i]) { dist -= segs[i]; i++; }
+    const f = Math.min(dist / segs[i], 1);
+    marker.setLatLng([pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f]);
+    if (k < 1) playing.raf = requestAnimationFrame(step);
+    else setTimeout(stopPlay, 1200);
+  };
+  playing.raf = requestAnimationFrame(step);
+};
+$("fit").onclick = () => currentPts.length && map.fitBounds(currentPts, FIT);
+
+// ── Inicio + refresco en vivo ───────────────────────────────────────────────
+async function refresh(first) {
+  try {
+    const before = JSON.stringify([...lots.values()].map((r) => [r.id, r.history.length, r.locs.length]));
+    await load();
+    $("err").style.display = "none";
+    const after = JSON.stringify([...lots.values()].map((r) => [r.id, r.history.length, r.locs.length]));
+    if (first) select(D.lots?.cableObra ?? lots.size, true);
+    else if (before !== after && !playing) select(selected, false);
+    renderWallet();
+  } catch (e) {
+    console.error(e);
+    $("netDot").classList.add("off");
+    $("err").style.display = "block";
+    $("err").textContent = "No se pudo leer la blockchain: " + (e.shortMessage || e.message);
+  }
+}
+// ── Toasts ──────────────────────────────────────────────────────────────────
+function toast(html, kind = "", ms = 6000) {
+  const t = document.createElement("div");
+  t.className = "toast " + kind;
+  const ic = { ok: "check", bad: "alert", wait: "clock" }[kind];
+  t.innerHTML = (ic ? I(ic) : "") + `<div>${html}</div>`;
+  $("toasts").appendChild(t);
+  if (ms) setTimeout(() => t.remove(), ms);
+  return t;
+}
+const txLink = (h) => `<a target="_blank" href="${D.explorer}/tx/${h}">${h.slice(0, 10)}…${I("ext", "ext")}</a>`;
+
+// ── Verificador de documentos ───────────────────────────────────────────────
+$("verify").onclick = () => { $("vres").className = "result"; $("vmodal").classList.add("open"); };
+$("vclose").onclick = () => $("vmodal").classList.remove("open");
+$("vmodal").onclick = (e) => { if (e.target.id === "vmodal") $("vmodal").classList.remove("open"); };
+$("vfile").onchange = (e) => e.target.files[0] && verifyFile(e.target.files[0]);
+["dragenter", "dragover"].forEach((ev) => $("drop").addEventListener(ev, (e) => { e.preventDefault(); $("drop").classList.add("hover"); }));
+["dragleave", "drop"].forEach((ev) => $("drop").addEventListener(ev, (e) => { e.preventDefault(); $("drop").classList.remove("hover"); }));
+$("drop").addEventListener("drop", (e) => e.dataTransfer.files[0] && verifyFile(e.dataTransfer.files[0]));
+// Soltar un archivo en cualquier parte abre el verificador
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("drop", (e) => {
+  e.preventDefault();
+  if (!$("vmodal").classList.contains("open") && e.dataTransfer.files[0]) { $("vmodal").classList.add("open"); verifyFile(e.dataTransfer.files[0]); }
+});
+
+// Bloque cuyo timestamp coincide (búsqueda binaria) + log Certified para obtener la transacción
+async function findCertTx(lotId, docHash, ts) {
+  let lo = D.deployBlock || 0, hi = await provider.getBlockNumber();
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    const b = await provider.getBlock(mid);
+    if (Number(b.timestamp) < ts) lo = mid + 1; else hi = mid;
+  }
+  const logs = await contract.queryFilter(contract.filters.Certified(lotId), lo, lo + 20);
+  const hit = logs.find((l) => l.args.docHash.toLowerCase() === docHash.toLowerCase());
+  return hit ? { block: hit.blockNumber, tx: hit.transactionHash } : null;
+}
+
+async function verifyFile(file) {
+  const res = $("vres");
+  res.className = "result wait";
+  res.innerHTML = `Calculando huella de <b>${esc(file.name)}</b>…`;
+  const hash = ethers.keccak256(new Uint8Array(await file.arrayBuffer()));
+  await refresh(false);
+  let found = null;
+  for (const r of lots.values()) {
+    r.certs.forEach((c, i) => { if (!found && c.docHash.toLowerCase() === hash) found = { r, kind: "cert", c, i }; });
+    if (!found && r.lot.docHash.toLowerCase() === hash) found = { r, kind: "reg" };
+  }
+  if (!found) {
+    res.className = "result bad";
+    res.innerHTML = `<h3><span class="badge">${I("x")}</span>No coincide con ningún registro</h3>
+      <p style="margin:0 0 10px">Su huella no coincide con ningún registro en la blockchain. Si el archivo fue modificado, aunque sea en un carácter, su huella cambia por completo.</p>
+      <dl><dt>Archivo</dt><dd>${esc(file.name)}</dd><dt>Huella</dt><dd class="mono">${hash}</dd></dl>`;
+    return;
+  }
+  const { r, kind, c } = found;
+  const now = Date.now() / 1000;
+  let estado = "Registrado en el origen del lote";
+  if (kind === "cert") estado = c.revoked ? '<span class="warn-txt">Certificación revocada</span>' : Number(c.validUntil) < now ? '<span class="warn-txt">Certificación vencida</span>' : "Certificación vigente hasta " + new Date(Number(c.validUntil) * 1000).toLocaleDateString("es-CL");
+  const emisor = kind === "cert" ? c.certifier : r.history[0].actor;
+  const fecha = kind === "cert" ? c.issuedAt : r.lot.createdAt;
+  res.className = "result ok";
+  res.innerHTML = `<h3><span class="badge">${I("check")}</span>Documento auténtico</h3>
+    <dl><dt>Archivo</dt><dd>${esc(file.name)}</dd>
+    <dt>Lote</dt><dd>${esc(nice(r.type))} · lote ${r.id}</dd>
+    <dt>Estado</dt><dd>${estado}</dd>
+    <dt>Firmado por</dt><dd>${esc(actorName(emisor))} <span class="mono">${short(emisor)}</span></dd>
+    <dt>Registrado</dt><dd>${fmtTime(fecha)}</dd>
+    <dt>Transacción</dt><dd id="vtx">buscando en la blockchain…</dd>
+    <dt>Huella</dt><dd class="mono">${hash}</dd></dl>`;
+  if (kind === "cert") {
+    findCertTx(r.id, hash, Number(c.issuedAt))
+      .then((t) => { $("vtx").innerHTML = t ? `Bloque ${t.block.toLocaleString("es-CL")} · ${txLink(t.tx)}` : "no encontrada"; })
+      .catch(() => { $("vtx").textContent = "no disponible"; });
+  } else $("vtx").innerHTML = `<a target="_blank" href="${D.explorer}/address/${D.address}">ver contrato${I("ext", "ext")}</a>`;
+}
+
+// ── Core Wallet (Ava Labs) ──────────────────────────────────────────────────
+const MM_ICON = "img/core.png";
+const FUJI_HEX = "0x" + D.chainId.toString(16);
+let mmProvider = null, account = null, busy = false;
+// EIP-6963: elegir Core aunque haya otras wallets instaladas (MetaMask, etc.)
+window.addEventListener("eip6963:announceProvider", (e) => { if (/core/i.test(e.detail.info.rdns) || /core/i.test(e.detail.info.name)) mmProvider = e.detail.provider; });
+window.dispatchEvent(new Event("eip6963:requestProvider"));
+const eth = () => mmProvider || window.avalanche || (window.ethereum?.isAvalanche ? window.ethereum : null);
+
+async function connect() {
+  if (!eth()) { window.open("https://core.app/", "_blank"); return; }
+  try {
+    const [a] = await eth().request({ method: "eth_requestAccounts" });
+    await ensureFuji();
+    account = a;
+    await loadRoles();
+    renderWallet();
+    toast(`Conectado como <b>${esc(actorName(a))}</b>`, "ok", 3500);
+  } catch (e) { toast("No se pudo conectar: " + esc(e.message || e), "bad"); }
+}
+async function ensureFuji() {
+  try {
+    await eth().request({ method: "wallet_switchEthereumChain", params: [{ chainId: FUJI_HEX }] });
+  } catch (e) {
+    if (e.code !== 4902) throw e;
+    await eth().request({ method: "wallet_addEthereumChain", params: [{
+      chainId: FUJI_HEX, chainName: "Avalanche Fuji C-Chain", nativeCurrency: { name: "AVAX", symbol: "AVAX", decimals: 18 },
+      rpcUrls: [D.rpc], blockExplorerUrls: [D.explorer] }] });
+  }
+}
+setTimeout(() => {
+  if (!eth()) return;
+  eth().on?.("accountsChanged", async (a) => { account = a[0] || null; await loadRoles(); renderWallet(); });
+  eth().on?.("chainChanged", () => renderWallet());
+  eth().request({ method: "eth_accounts" }).then(async (a) => { if (a[0]) { account = a[0]; await loadRoles(); renderWallet(); } });
+}, 300);
+
+function myActions() {
+  if (!account) return [];
+  const me = account.toLowerCase(), out = [];
+  for (const r of lots.values()) {
+    const st = Number(r.lot.status), owner = r.lot.owner.toLowerCase(), pend = r.lot.pendingOwner.toLowerCase();
+    const active = st !== 6 && st !== 7;
+    if (!active) continue;
+    const free = pend === ethers.ZeroAddress;
+    if (pend === me) out.push({ r, t: `${nice(r.type)} · lote ${r.id} viene hacia ti`, m: `Despachado por ${actorName(r.lot.owner)} · ${fmtQty(r.lot.quantity, r.type)}`,
+      btns: [["pen|Aceptar recepción", "go", () => sendTx(`Aceptar lote ${r.id}`, (c) => c.acceptTransfer(r.id))], ["gps|Reportar ubicación", "", () => reportLoc(r.id)]] });
+    else if (owner === me) {
+      const btns = [];
+      if (free && st !== 5) btns.push(["send|Despachar a…", "go", () => dispatchLot(r.id)]);
+      if (!free) btns.push(["x|Cancelar despacho", "", () => sendTx(`Cancelar despacho lote ${r.id}`, (c) => c.cancelTransfer(r.id))]);
+      btns.push(["gps|Reportar ubicación", "", () => reportLoc(r.id)]);
+      if (free && (st === 2 || st === 3)) btns.push(["building|Marcar instalado", "", () => sendTx(`Instalar lote ${r.id}`, (c) => c.updateStatus(r.id, 4, ethers.encodeBytes32String("Obra Beauchef 850")))]);
+      if (free && st === 4) btns.push(["down|Dar de baja", "", () => sendTx(`Dar de baja lote ${r.id}`, (c) => c.updateStatus(r.id, 5, ethers.encodeBytes32String("Demolicion / fin de vida")))]);
+      if (st === 5 && myRoles.has("RECYCLER")) btns.push(["recycle|Reciclar", "go", () => sendTx(`Reciclar lote ${r.id}`, (c) => c.recycle(r.id, ethers.encodeBytes32String("Planta de reciclaje")))]);
+      if (myRoles.has("CERTIFIER")) btns.push(["shield|Certificar con PDF", "", () => certifyLot(r.id)]);
+      out.push({ r, t: `${nice(r.type)} · lote ${r.id} está a tu cargo`, m: `${STATUS[st]} · ${fmtQty(r.lot.quantity, r.type)}${!free ? " · en camino a " + actorName(r.lot.pendingOwner) : ""}`, btns });
+    }
+  }
+  return out;
+}
+
+async function renderWallet() {
+  const w = $("wallet");
+  if (!account) {
+    w.innerHTML = `<button class="mm-btn" id="mmc"><img src="${MM_ICON}" alt="">${eth() ? "Conectar con Core" : "Instalar Core Wallet"}</button>
+      <div class="mm-hint">Conecta la wallet de un actor para firmar acciones en la blockchain</div>`;
+    $("mmc").onclick = connect;
+    return;
+  }
+  let chainOk = true;
+  try { chainOk = (await eth().request({ method: "eth_chainId" })).toLowerCase() === FUJI_HEX; } catch {}
+  const acts = myActions();
+  w.innerHTML = `<div class="acct"><img src="${MM_ICON}" alt=""><div><div class="who">${esc(actorName(account))}</div>
+      <div class="addr mono">${short(account)}</div></div><span class="fuji">${chainOk ? "Fuji" : "Red incorrecta"}</span></div>
+    <div class="roles">${myRoles.size ? [...myRoles].map((k) => `<span class="role">${ROLE_LABEL[k]}</span>`).join("") : `<span class="role none">Sin rol en el sistema</span>`}</div>
+    <div class="tools">${myRoles.has("PRODUCER") ? `<button class="btn-sm go" id="tnew" ${busy || !chainOk ? "disabled" : ""}>${I("plus")}Registrar lote</button>` : ""}</div>
+    ${!chainOk ? `<div class="actions"><button class="btn-sm go" id="swnet">Cambiar a Avalanche Fuji</button></div>` : ""}
+    <div class="actions" id="acts">${acts.length ? "" : `<div class="mm-hint">Esta wallet no tiene lotes a su cargo</div>`}</div>`;
+  if (!chainOk) $("swnet").onclick = () => ensureFuji().then(renderWallet);
+  if ($("tnew")) $("tnew").onclick = registerLot;
+
+  acts.forEach((a) => {
+    const d = document.createElement("div");
+    d.className = "action";
+    d.innerHTML = `<div class="t">${esc(a.t)}</div><div class="m">${esc(a.m)}</div><div class="row"></div>`;
+    a.btns.forEach(([label, cls, fn]) => {
+      const b = document.createElement("button");
+      const [ic, txt] = label.split("|"); b.className = "btn-sm " + cls; b.innerHTML = I(ic) + esc(txt); b.disabled = busy || !chainOk;
+      b.onclick = () => { select(a.r.id, true); fn(); };
+      d.querySelector(".row").appendChild(b);
+    });
+    $("acts").appendChild(d);
+  });
+}
+
+async function sendTx(label, build) {
+  if (busy) return;
+  busy = true; renderWallet();
+  const wait = toast(`<b>${esc(label)}</b>: confirma la firma en Core`, "wait", 0);
+  try {
+    await ensureFuji();
+    const signer = await new ethers.BrowserProvider(eth()).getSigner();
+    const t0 = performance.now();
+    const tx = await build(contract.connect(signer));
+    wait.innerHTML = I("clock") + `<div><b>${esc(label)}</b>: enviada ${txLink(tx.hash)}, esperando confirmación</div>`;
+    // Esperar el recibo consultando directo a la red (más robusto que tx.wait con la wallet)
+    let rc = null;
+    for (let i = 0; i < 120 && !rc; i++) { rc = await provider.getTransactionReceipt(tx.hash); if (!rc) await new Promise((r) => setTimeout(r, 1000)); }
+    if (!rc) throw new Error("La transacción no se confirmó a tiempo");
+    if (rc.status === 0) throw new Error("La transacción fue revertida");
+    const secs = ((performance.now() - t0) / 1000).toFixed(1);
+    wait.remove();
+    toast(`<b>${esc(label)}</b> confirmada en el bloque ${rc.blockNumber.toLocaleString("es-CL")} en ${secs} s · ${txLink(tx.hash)}`, "ok", 12000);
+    await refresh(false);
+    select(selected, false);
+    return rc;
+  } catch (e) {
+    wait.remove();
+    let msg = e.shortMessage || e.message || String(e);
+    if (e.code === "ACTION_REJECTED" || e.code === 4001) msg = "Firma cancelada en Core";
+    else {
+      const name = revertName(e);
+      if (name) msg = "El contrato rechazó la operación: " + (WHY[name] || name);
+    }
+    toast(esc(msg), "bad", 9000);
+    return null;
+  } finally { busy = false; renderWallet(); }
+}
+
+// ── Roles ──────────────────────────────────────────────────────────────────
+const ROLE_LABEL = { ADMIN: "Administrador", PRODUCER: "Productor", HANDLER: "Transporte / recepción", CERTIFIER: "Certificador", RECYCLER: "Reciclador" };
+const ROLE_ID = { ADMIN: ethers.ZeroHash, PRODUCER: ethers.id("PRODUCER_ROLE"), HANDLER: ethers.id("HANDLER_ROLE"), CERTIFIER: ethers.id("CERTIFIER_ROLE"), RECYCLER: ethers.id("RECYCLER_ROLE") };
+let myRoles = new Set();
+async function rolesOf(addr) {
+  const out = new Set();
+  await Promise.all(Object.entries(ROLE_ID).map(async ([k, id]) => { if (await contract.hasRole(id, addr)) out.add(k); }));
+  return out;
+}
+async function loadRoles() { myRoles = account ? await rolesOf(account) : new Set(); }
+
+// Mensajes del contrato en español
+const WHY = {
+  NotLotOwner: "no eres el dueño de este lote",
+  NotPendingOwner: "este lote no fue despachado a tu cuenta",
+  NoPendingTransfer: "este lote no tiene un despacho pendiente",
+  AccessControlUnauthorizedAccount: "tu cuenta no tiene el rol necesario",
+  LotInactive: "el lote ya fue consumido o reciclado",
+  TransferPending: "el lote está en tránsito",
+  InvalidRecipient: "el destinatario no es un actor autorizado",
+  InvalidStatus: "cambio de estado no permitido",
+  NotDecommissioned: "el lote no está dado de baja",
+  InvalidCoordinates: "coordenadas inválidas",
+  EnforcedPause: "el sistema está en pausa de emergencia",
+  LotNotFound: "el lote no existe",
+};
+function revertName(e) {
+  if (e?.revert?.name) return e.revert.name;
+  const data = e?.data || e?.info?.error?.data || e?.error?.data;
+  try { return contract.interface.parseError(data)?.name; } catch { return null; }
+}
+
+// ── Formulario genérico ────────────────────────────────────────────────────
+$("fclose").onclick = () => $("fmodal").classList.remove("open");
+$("fmodal").onclick = (e) => { if (e.target.id === "fmodal") $("fmodal").classList.remove("open"); };
+function openForm(title, html) {
+  $("ftitle").textContent = title;
+  $("fbody").innerHTML = html;
+  $("fmodal").classList.add("open");
+  return $("fbody");
+}
+const closeForm = () => $("fmodal").classList.remove("open");
+const b32 = (t) => ethers.encodeBytes32String(t.normalize("NFD").replace(/[̀-ͯ]/g, "").slice(0, 31));
+
+// Lugares predefinidos (minas, ruta y obras)
+const PLACES = [
+  ["Mina Chuquicamata", -22.3047, -68.902], ["Mina Ministro Hales", -22.385, -68.905], ["Mina Radomiro Tomic", -22.205, -68.9],
+  ["Mina El Teniente", -34.0886, -70.3829], ["Division Andina", -32.92, -70.27], ["Division Salvador", -26.25, -69.62],
+  ["Calama", -22.456, -68.9293], ["Antofagasta", -23.6509, -70.3975], ["Copiapo", -27.3668, -70.3323], ["La Serena", -29.9027, -71.2519],
+  ["Los Vilos", -31.911, -71.51], ["Planta cables Quilicura", -33.362, -70.728], ["Centro Santiago", -33.4372, -70.6506],
+  ["Obra Beauchef 850", -33.4578, -70.6634], ["Rancagua", -34.1708, -70.7444], ["Talca", -35.4264, -71.6554],
+  ["Chillan", -36.6066, -72.1034], ["Concepcion", -36.826993, -73.0498],
+];
+const MINES = PLACES.slice(0, 6);
+
+function reportLoc(id) {
+  const body = openForm(`Reportar ubicación · lote ${id}`, `
+    <div class="field"><label>Lugar</label><select id="fplace">${PLACES.map((p, i) => `<option value="${i}">${esc(p[0])}</option>`).join("")}</select></div>
+    <div class="form-actions"><button class="btn-sm" id="fgps">${I("gps")}Usar mi GPS</button><button class="btn-sm go" id="fok">${I("pin")}Registrar ubicación</button></div>`);
+  const go = (lat, lng, label) => { closeForm(); return sendTx(`Ubicación lote ${id}`, (c) => c.reportLocation(id, Math.round(lat * 1e6), Math.round(lng * 1e6), b32(label))); };
+  body.querySelector("#fok").onclick = () => { const p = PLACES[+body.querySelector("#fplace").value]; go(p[1], p[2], p[0]); };
+  body.querySelector("#fgps").onclick = () => navigator.geolocation?.getCurrentPosition(
+    (pos) => go(pos.coords.latitude, pos.coords.longitude, "Ubicacion GPS"),
+    () => toast("No se pudo obtener tu GPS", "bad", 4000), { timeout: 8000 });
+}
+
+// ── Despachar a otro actor ─────────────────────────────────────────────────
+async function dispatchLot(id) {
+  const others = Object.entries(D.actors).filter(([a]) => a.toLowerCase() !== account.toLowerCase());
+  const body = openForm(`Despachar lote ${id}`, `<div class="steps">Elige quién recibe el lote. La custodia cambia solo cuando el receptor <b>acepta</b> con su propia firma.</div>
+    <div class="pick">${others.map(([a, n]) => `<button data-to="${a}">${I("send")}${esc(n)}<small class="mono">${short(a)}</small></button>`).join("")}</div>`);
+  body.querySelectorAll("[data-to]").forEach((b) => b.onclick = () => {
+    closeForm();
+    sendTx(`Despachar lote ${id} a ${actorName(b.dataset.to)}`, (c) => c.initiateTransfer(id, b.dataset.to));
+  });
+}
+
+// ── Subir PDF al repositorio (por huella) + certificar on-chain ─────────────
+async function uploadPdf(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const hash = ethers.keccak256(bytes);
+  const res = await fetch(`documentos/${hash}.pdf`, { method: "PUT", body: bytes });
+  // Hosting estático (Vercel) no acepta subidas: la huella igual se firma on-chain y el PDF se verifica arrastrándolo
+  if (res.status === 404 || res.status === 405 || res.status === 501) return { hash, stored: false };
+  if (!res.ok) throw new Error(await res.text());
+  return { hash, stored: true };
+}
+async function certifyWith(id, file) {
+  let hash;
+  try {
+    const up = await uploadPdf(file);
+    hash = up.hash;
+    if (!up.stored) toast("Este sitio no guarda PDFs: se firma solo la huella. Verifícalo después con «Verificar documento».", "", 8000);
+  } catch (e) { toast("No se pudo guardar el PDF: " + esc(e.message), "bad", 8000); return null; }
+  const vence = Math.floor(Date.now() / 1000) + 365 * 24 * 3600;
+  return sendTx(`Certificar lote ${id}`, (c) => c.certify(id, hash, vence));
+}
+function certifyLot(id) {
+  const body = openForm(`Certificar lote ${id}`, `
+    <div class="steps">El PDF se guarda en el repositorio de documentos y su <b>huella digital</b> queda firmada en Avalanche con vigencia de 12 meses.</div>
+    <div class="field"><label>Certificado (PDF)</label><input type="file" id="fpdf" accept="application/pdf"></div>
+    <div class="form-actions"><button class="btn-sm go" id="fok">${I("shield")}Firmar certificación</button></div>`);
+  body.querySelector("#fok").onclick = () => {
+    const f = body.querySelector("#fpdf").files[0];
+    if (!f) return toast("Elige un PDF", "bad", 3000);
+    closeForm(); certifyWith(id, f);
+  };
+}
+
+// ── Registrar lote nuevo (productor) ───────────────────────────────────────
+function registerLot() {
+  const canCert = myRoles.has("CERTIFIER");
+  const body = openForm("Registrar lote nuevo", `
+    <div class="field"><label>Material</label><select id="fmat">${["COBRE CATODO", "CONCENTRADO COBRE", "MOLIBDENO", "ACERO A630", "CEMENTO", "ARIDO"].map((m) => `<option value="${m}">${esc(nice(m))}</option>`).join("")}</select></div>
+    <div class="field"><label>Cantidad (toneladas)</label><input id="fqty" type="number" min="0.1" step="0.1" value="25"></div>
+    <div class="field"><label>Origen</label><select id="forig">${MINES.map((p, i) => `<option value="${i}">${esc(p[0])}</option>`).join("")}</select></div>
+    ${canCert ? `<div class="field"><label>Certificado de origen (PDF, opcional)</label><input type="file" id="fpdf" accept="application/pdf"><span class="hint">Se firma como certificación del lote recién creado.</span></div>` : ""}
+    <div class="steps">Vas a firmar <b>${canCert ? "2 o 3" : "2"} transacciones</b> en Core: crear el lote, registrar su origen en el mapa${canCert ? " y certificarlo" : ""}.</div>
+    <div class="form-actions"><button class="btn-sm go" id="fok">${I("plus")}Registrar en la blockchain</button></div>`);
+  body.querySelector("#fok").onclick = async () => {
+    const mat = body.querySelector("#fmat").value, t = parseFloat(body.querySelector("#fqty").value);
+    const orig = MINES[+body.querySelector("#forig").value], pdf = canCert ? body.querySelector("#fpdf").files[0] : null;
+    if (!(t > 0)) return toast("Cantidad inválida", "bad", 3000);
+    closeForm();
+    const qty = BigInt(Math.round(t * (/COBRE/.test(mat) ? 1e6 : 1e3)));
+    const rc = await sendTx(`Registrar ${nice(mat)}`, (c) => c.registerLot(b32(mat), qty, ethers.ZeroHash, ""));
+    if (!rc) return;
+    const ev = rc.logs.map((l) => { try { return contract.interface.parseLog(l); } catch { return null; } }).find((x) => x?.name === "LotRegistered");
+    const id = Number(ev.args.id);
+    await sendTx(`Origen lote ${id}`, (c) => c.reportLocation(id, Math.round(orig[1] * 1e6), Math.round(orig[2] * 1e6), b32(orig[0])));
+    if (pdf) await certifyWith(id, pdf);
+    select(id, true);
+  };
+}
+
+// ── Modo fraude: el contrato rechaza la operación antes de firmar ───────────
+function fraudMode() {
+  const me = account;
+  const mine = [...lots.values()].filter((r) => r.lot.owner.toLowerCase() === me.toLowerCase());
+  const notMine = [...lots.values()].find((r) => r.lot.owner.toLowerCase() !== me.toLowerCase() && ![6, 7].includes(Number(r.lot.status)));
+  const pendOther = [...lots.values()].find((r) => r.lot.pendingOwner !== ethers.ZeroAddress && r.lot.pendingOwner.toLowerCase() !== me.toLowerCase())
+    || [...lots.values()].find((r) => r.lot.pendingOwner === ethers.ZeroAddress && ![6, 7].includes(Number(r.lot.status)));
+  const other = Object.keys(D.actors).find((a) => a.toLowerCase() !== me.toLowerCase());
+  const scenarios = [
+    notMine && ["Despachar un lote ajeno", `Intentar mover el lote ${notMine.id} (${nice(notMine.type)}), que es de ${actorName(notMine.lot.owner)}`, () => contract.initiateTransfer.estimateGas(notMine.id, other, { from: me })],
+    pendOther && ["Recibir un lote que no viene hacia ti", `Intentar quedarse con el lote ${pendOther.id} sin que se lo hayan despachado`, () => contract.acceptTransfer.estimateGas(pendOther.id, { from: me })],
+    !myRoles.has("CERTIFIER") && ["Emitir un certificado falso", "Firmar una certificación de origen sin tener el rol de certificador", () => contract.certify.estimateGas(mine[0]?.id || 1, ethers.id("certificado-falso"), Math.floor(Date.now() / 1000) + 9e6, { from: me })],
+    !myRoles.has("PRODUCER") && ["Inventar un lote", "Registrar material que nunca salió de una mina, sin ser productor", () => contract.registerLot.estimateGas(b32("COBRE CATODO"), 1000000n, ethers.ZeroHash, "", { from: me })],
+    ["Cambiar el origen de un lote", "Reescribir que el cobre viene de otra mina", null],
+  ].filter(Boolean);
+  const body = openForm(`Simular fraude como ${actorName(me)}`, `
+    <div class="steps">Cada intento se envía al contrato <b>sin firmar ni gastar nada</b>: la red simula la transacción y responde si la aceptaría.</div>
+    <div class="pick">${scenarios.map((s, i) => `<button data-i="${i}">${I("mask")}<span><b>${esc(s[0])}</b><br><small style="margin:0">${esc(s[1])}</small></span></button>`).join("")}</div>
+    <div class="fraud-res" id="fres"></div>`);
+  body.querySelectorAll("[data-i]").forEach((b) => b.onclick = async () => {
+    const [title, , run] = scenarios[+b.dataset.i];
+    const out = body.querySelector("#fres");
+    out.className = "fraud-res show";
+    if (!run) {
+      out.innerHTML = `<h4>${I("lock")}Imposible: no existe esa función</h4>El contrato no tiene ninguna función para editar el origen de un lote. Lo registrado en la blockchain es <b>inmutable</b>: solo se pueden agregar eventos nuevos, nunca borrar ni reescribir.`;
+      return;
+    }
+    out.innerHTML = `${I("clock")} Consultando a la red…`;
+    try {
+      await run();
+      out.className = "fraud-res ok";
+      out.innerHTML = `<h4>${I("alert")}La red lo aceptaría</h4>Con esta cuenta la operación es válida, así que no es fraude. Prueba con otro rol.`;
+    } catch (e) {
+      const name = revertName(e) || "rechazado";
+      out.innerHTML = `<h4>${I("x")}Rechazado por el contrato</h4>${esc(title)}: <b>${esc(WHY[name] || "operación no permitida")}</b>.<br>Error devuelto por la blockchain: <code>${esc(name)}</code>. La regla vive en el contrato, no en esta página: nadie puede saltársela.`;
+    }
+  });
+}
+
+// Modo fraude oculto (para grabar la demo): Ctrl+Shift+F con una cuenta conectada
+document.addEventListener("keydown", (e) => { if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "f" && account) { e.preventDefault(); fraudMode(); } });
+
+renderWallet();
+refresh(true);
+setInterval(() => refresh(false), 8000);
+</script>
+</body>
+</html>

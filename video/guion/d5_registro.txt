@@ -1,0 +1,1 @@
+Ahora, en vivo. Codelco Chuquicamata se conecta con Core Wallet y sus roles se leen directo del contrato: productor y certificador. Registra un nuevo lote de cátodos con su certificado de origen, y en segundos queda en la blockchain y en el mapa.

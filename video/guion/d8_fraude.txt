@@ -1,0 +1,1 @@
+¿Y si alguien intenta hacer trampa? Si un actor quiere mover un lote ajeno o emitir un certificado sin estar autorizado, el contrato lo rechaza. Las reglas viven en la blockchain, no en una página web.
